@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>War Era Bot — بوابة الزوار</title>
+  <title>War Era Bot — تسجيل الزوار</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -46,7 +46,7 @@
 
     .box {
       width: 100%;
-      max-width: 640px;
+      max-width: 560px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -94,7 +94,7 @@
       font-weight: 600;
     }
 
-    input, select, textarea {
+    input, select {
       width: 100%;
       padding: 11px 12px;
       margin-bottom: 16px;
@@ -104,23 +104,6 @@
       color: var(--text);
       font-size: 0.95rem;
       direction: ltr;
-    }
-
-    textarea {
-      min-height: 95px;
-      resize: vertical;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    .grid {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .grid > div {
-      flex: 1;
-      min-width: 180px;
     }
 
     .submit-btn {
@@ -152,7 +135,6 @@
       align-items: center;
       font-size: 0.85rem;
       color: var(--muted);
-      gap: 10px;
     }
 
     pre {
@@ -167,7 +149,7 @@
       text-align: left;
       font-size: 0.88rem;
       line-height: 1.5;
-      min-height: 120px;
+      min-height: 110px;
     }
   </style>
 </head>
@@ -175,31 +157,28 @@
   <main class="box">
     <header class="top">
       <div>
-        <h1 class="title">War Era Bot</h1>
-        <p class="subtitle">واجهة الزوار المباشرة</p>
+        <h1 class="title">تسجيل بيانات الزائر</h1>
+        <p class="subtitle">الإرسال إلى جدول visitors</p>
       </div>
       <button type="button" class="theme-btn" id="themeToggle">المظهر: داكن</button>
     </header>
 
-    <form id="runnerForm">
-      <div class="grid">
-        <div>
-          <label for="fnInput">اسم الدالة</label>
-          <input type="text" id="fnInput" value="ping" required />
-        </div>
-        <div>
-          <label for="methodSelect">نوع الطلب</label>
-          <select id="methodSelect">
-            <option value="GET">GET</option>
-            <option value="POST">POST</option>
-          </select>
-        </div>
-      </div>
+    <form id="visitorForm">
+      <label for="visitorRef">visitor_ref</label>
+      <input type="text" id="visitorRef" placeholder="مثال: ref_101" required />
 
-      <label for="payloadInput">البيانات المرسلة (JSON اختياري)</label>
-      <textarea id="payloadInput" placeholder='{"message": "hello"}'></textarea>
+      <label for="sourceInput">source</label>
+      <input type="text" id="sourceInput" value="github_pages" required />
 
-      <button type="submit" class="submit-btn" id="submitBtn">إرسال الطلب</button>
+      <label for="deviceType">device_type</label>
+      <select id="deviceType">
+        <option value="auto">تلقائي (حسب الجهاز)</option>
+        <option value="mobile">mobile</option>
+        <option value="desktop">desktop</option>
+        <option value="tablet">tablet</option>
+      </select>
+
+      <button type="submit" class="submit-btn" id="submitBtn">إرسال إلى الجدول</button>
     </form>
 
     <div class="meta">
@@ -212,9 +191,10 @@
 
   <script>
     const API_BASE = "https://war-era-bot-qwbh.onrender.com";
+    const FN_NAME = "logVisitor";
 
     const themeToggle = document.getElementById("themeToggle");
-    const form = document.getElementById("runnerForm");
+    const form = document.getElementById("visitorForm");
     const submitBtn = document.getElementById("submitBtn");
     const statusLabel = document.getElementById("statusLabel");
     const durationLabel = document.getElementById("durationLabel");
@@ -234,52 +214,40 @@
       applyTheme(next);
     });
 
+    function detectDevice() {
+      return /mobile|android|iphone|ipad/i.test(navigator.userAgent) ? "mobile" : "desktop";
+    }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const fnName = document.getElementById("fnInput").value.trim();
-      const method = document.getElementById("methodSelect").value;
-      const rawPayload = document.getElementById("payloadInput").value.trim();
+      const visitor_ref = document.getElementById("visitorRef").value.trim();
+      const source = document.getElementById("sourceInput").value.trim() || "web";
+      const selectedDevice = document.getElementById("deviceType").value;
+      const device_type = selectedDevice === "auto" ? detectDevice() : selectedDevice;
 
-      if (!fnName) return;
-
-      let dataObj = {};
-      if (rawPayload) {
-        try {
-          dataObj = JSON.parse(rawPayload);
-        } catch (err) {
-          resultBox.textContent = JSON.stringify({ ok: false, error: "Invalid JSON: " + err.message }, null, 2);
-          statusLabel.textContent = "خطأ في صيغة JSON";
-          return;
-        }
-      }
+      if (!visitor_ref) return;
 
       submitBtn.disabled = true;
-      statusLabel.textContent = "جاري التنفيذ...";
+      statusLabel.textContent = "جاري الإرسال...";
       durationLabel.textContent = "";
       const start = performance.now();
 
       try {
-        let url = `${API_BASE}/run/${encodeURIComponent(fnName)}`;
-        const fetchOptions = { method, headers: {} };
+        const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ visitor_ref, source, device_type })
+        });
 
-        if (method === "GET") {
-          const qs = new URLSearchParams(dataObj).toString();
-          if (qs) url += `?${qs}`;
-        } else {
-          fetchOptions.headers["Content-Type"] = "application/json";
-          fetchOptions.body = JSON.stringify(dataObj);
-        }
-
-        const res = await fetch(url, fetchOptions);
-        const json = await res.json();
+        const data = await res.json();
         const seconds = ((performance.now() - start) / 1000).toFixed(2);
 
-        statusLabel.textContent = res.ok ? "تم بنجاح" : "رد بخطأ";
+        statusLabel.textContent = res.ok ? "تم الحفظ في الجدول" : "تعذر الحفظ";
         durationLabel.textContent = `${seconds}s`;
-        resultBox.textContent = JSON.stringify(json, null, 2);
+        resultBox.textContent = JSON.stringify(data, null, 2);
       } catch (err) {
-        statusLabel.textContent = "تعذر الاتصال";
+        statusLabel.textContent = "خطأ في الاتصال";
         resultBox.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
       } finally {
         submitBtn.disabled = false;
@@ -288,4 +256,3 @@
   </script>
 </body>
 </html>
-
