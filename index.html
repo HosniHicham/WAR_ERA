@@ -1,1 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>War Era Bot — بوابة الزوار</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --border: #1f2937;
+      --surface: #030712;
+    }
+
+    body.light {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --border: #e5e7eb;
+      --surface: #f9fafb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .box {
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      direction: ltr;
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .grid {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .grid > div {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .meta {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      gap: 10px;
+    }
+
+    pre {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      min-height: 120px;
+    }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <header class="top">
+      <div>
+        <h1 class="title">War Era Bot</h1>
+        <p class="subtitle">واجهة الزوار المباشرة</p>
+      </div>
+      <button type="button" class="theme-btn" id="themeToggle">المظهر: داكن</button>
+    </header>
+
+    <form id="runnerForm">
+      <div class="grid">
+        <div>
+          <label for="fnInput">اسم الدالة</label>
+          <input type="text" id="fnInput" value="ping" required />
+        </div>
+        <div>
+          <label for="methodSelect">نوع الطلب</label>
+          <select id="methodSelect">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="payloadInput">البيانات المرسلة (JSON اختياري)</label>
+      <textarea id="payloadInput" placeholder='{"message": "hello"}'></textarea>
+
+      <button type="submit" class="submit-btn" id="submitBtn">إرسال الطلب</button>
+    </form>
+
+    <div class="meta">
+      <span id="statusLabel">جاهز</span>
+      <span id="durationLabel"></span>
+    </div>
+
+    <pre id="resultBox">{ "status": "ready" }</pre>
+  </main>
+
+  <script>
+    const API_BASE = "https://war-era-bot-qwbh.onrender.com";
+
+    const themeToggle = document.getElementById("themeToggle");
+    const form = document.getElementById("runnerForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusLabel = document.getElementById("statusLabel");
+    const durationLabel = document.getElementById("durationLabel");
+    const resultBox = document.getElementById("resultBox");
+
+    function applyTheme(mode) {
+      const isLight = mode === "light";
+      document.body.classList.toggle("light", isLight);
+      themeToggle.textContent = isLight ? "المظهر: فاتح" : "المظهر: داكن";
+      localStorage.setItem("war_era_theme", mode);
+    }
+
+    applyTheme(localStorage.getItem("war_era_theme") === "light" ? "light" : "dark");
+
+    themeToggle.addEventListener("click", () => {
+      const next = document.body.classList.contains("light") ? "dark" : "light";
+      applyTheme(next);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const fnName = document.getElementById("fnInput").value.trim();
+      const method = document.getElementById("methodSelect").value;
+      const rawPayload = document.getElementById("payloadInput").value.trim();
+
+      if (!fnName) return;
+
+      let dataObj = {};
+      if (rawPayload) {
+        try {
+          dataObj = JSON.parse(rawPayload);
+        } catch (err) {
+          resultBox.textContent = JSON.stringify({ ok: false, error: "Invalid JSON: " + err.message }, null, 2);
+          statusLabel.textContent = "خطأ في صيغة JSON";
+          return;
+        }
+      }
+
+      submitBtn.disabled = true;
+      statusLabel.textContent = "جاري التنفيذ...";
+      durationLabel.textContent = "";
+      const start = performance.now();
+
+      try {
+        let url = `${API_BASE}/run/${encodeURIComponent(fnName)}`;
+        const fetchOptions = { method, headers: {} };
+
+        if (method === "GET") {
+          const qs = new URLSearchParams(dataObj).toString();
+          if (qs) url += `?${qs}`;
+        } else {
+          fetchOptions.headers["Content-Type"] = "application/json";
+          fetchOptions.body = JSON.stringify(dataObj);
+        }
+
+        const res = await fetch(url, fetchOptions);
+        const json = await res.json();
+        const seconds = ((performance.now() - start) / 1000).toFixed(2);
+
+        statusLabel.textContent = res.ok ? "تم بنجاح" : "رد بخطأ";
+        durationLabel.textContent = `${seconds}s`;
+        resultBox.textContent = JSON.stringify(json, null, 2);
+      } catch (err) {
+        statusLabel.textContent = "تعذر الاتصال";
+        resultBox.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
 
