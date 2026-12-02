@@ -158,14 +158,14 @@
     <header class="top">
       <div>
         <h1 class="title">تسجيل بيانات الزائر</h1>
-        <p class="subtitle">الإرسال إلى جدول visitors</p>
+        <p class="subtitle">الإرسال إلى جدول visitors (حسب IP تلقائياً إذا تُرك فارغاً)</p>
       </div>
       <button type="button" class="theme-btn" id="themeToggle">المظهر: داكن</button>
     </header>
 
     <form id="visitorForm">
-      <label for="visitorRef">visitor_ref</label>
-      <input type="text" id="visitorRef" placeholder="مثال: ref_101" required />
+      <label for="visitorRef">visitor_ref (اختياري — يُلتقط IP تلقائياً)</label>
+      <input type="text" id="visitorRef" placeholder="يُلتقط تلقائياً من IP الجهاز..." />
 
       <label for="sourceInput">source</label>
       <input type="text" id="sourceInput" value="github_pages" required />
@@ -195,6 +195,7 @@
 
     const themeToggle = document.getElementById("themeToggle");
     const form = document.getElementById("visitorForm");
+    const visitorRefInput = document.getElementById("visitorRef");
     const submitBtn = document.getElementById("submitBtn");
     const statusLabel = document.getElementById("statusLabel");
     const durationLabel = document.getElementById("durationLabel");
@@ -218,15 +219,36 @@
       return /mobile|android|iphone|ipad/i.test(navigator.userAgent) ? "mobile" : "desktop";
     }
 
+    async function fetchClientIp() {
+      try {
+        const res = await fetch("https://api.ipify.org?format=json");
+        if (!res.ok) return "";
+        const data = await res.json();
+        return data && data.ip ? String(data.ip).trim() : "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const ip = await fetchClientIp();
+      if (ip && !visitorRefInput.value.trim()) {
+        visitorRefInput.value = ip;
+      }
+    });
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const visitor_ref = document.getElementById("visitorRef").value.trim();
+      let visitor_ref = visitorRefInput.value.trim();
+      if (!visitor_ref) {
+        visitor_ref = await fetchClientIp();
+        if (visitor_ref) visitorRefInput.value = visitor_ref;
+      }
+
       const source = document.getElementById("sourceInput").value.trim() || "web";
       const selectedDevice = document.getElementById("deviceType").value;
       const device_type = selectedDevice === "auto" ? detectDevice() : selectedDevice;
-
-      if (!visitor_ref) return;
 
       submitBtn.disabled = true;
       statusLabel.textContent = "جاري الإرسال...";
@@ -234,16 +256,25 @@
       const start = performance.now();
 
       try {
+        const payload = {
+          op: "visit",
+          source,
+          device_type
+        };
+        if (visitor_ref) {
+          payload.visitor_ref = visitor_ref;
+        }
+
         const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ visitor_ref, source, device_type })
+          body: JSON.stringify(payload)
         });
 
         const data = await res.json();
         const seconds = ((performance.now() - start) / 1000).toFixed(2);
 
-        statusLabel.textContent = res.ok ? "تم الحفظ في الجدول" : "تعذر الحفظ";
+        statusLabel.textContent = res.ok && data.ok !== false ? "تم الحفظ في الجدول" : "تعذر الحفظ";
         durationLabel.textContent = `${seconds}s`;
         resultBox.textContent = JSON.stringify(data, null, 2);
       } catch (err) {
