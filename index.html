@@ -632,7 +632,7 @@
     <div class="box">
         <h2>بحث بصمة الأيقونة المقاوم للقص وتغير الطول</h2>
         <p style="color: #9ca3af; font-size: 13px;">
-            يمسح أرقام الأسعار والكميات من الصورة، ويتيح لك مراجعتها وتأكيدها أو تعديلها قبل إرسالها وتحديثها حسب الاسم في الجدول.
+            تُحمَّل الأيقونات والإحداثيات وصورة المعايرة تلقائياً لأي مستخدم يفتح الصفحة؛ ارفع الصورة واقرأ ثم أكد وأرسل مباشرة.
         </p>
 
         <div class="inputs-container">
@@ -650,6 +650,7 @@
             <button id="btnReadNow" class="btn-main" onclick="readDirectNumbers(false)">قراءة أرقام العناصر فوراً</button>
             <button id="btnCompareNow" class="btn-main" style="background-color:#0f766e;" onclick="readDirectNumbers(true)">مقارنة السابق مع الحالي (المتغير فقط)</button>
             <button class="btn-secondary" onclick="openNewCalibrator()">تحديد / إضافة عنصر</button>
+            <button class="btn-secondary" style="background-color:#0e7490;" onclick="syncTemplateToCloud(true)">مزامنة القالب للجميع</button>
             <button class="btn-secondary" style="background-color:#4338ca;" onclick="fetchSavedMarketItems()">جلب المسجل من الجدول</button>
             <label class="switch-wrapper" title="إظهار أو إخفاء قائمة الأيقونات المحفوظة">
                 <input type="checkbox" id="toggleIconsSwitch" class="switch-input" onchange="toggleItemsBarSwitch(this.checked)">
@@ -677,7 +678,6 @@
 
         <div id="configuredItemsBar" class="items-list"></div>
 
-        <!-- لوحة تأكيد القراءات وإرسالها إلى الجدول حسب الاسم -->
         <div id="confirmPanel" class="confirm-panel">
             <div class="confirm-header">
                 <div>
@@ -694,7 +694,6 @@
             <div id="sendLogBox" class="send-log"></div>
         </div>
 
-        <!-- لوحة عرض المواد المحفوظة في الجدول -->
         <div id="dbPanel" class="db-panel">
             <div class="confirm-header">
                 <strong style="color:#a5b4fc;">المواد المسجلة حالياً في جدول الأسعار</strong>
@@ -780,6 +779,7 @@
 
     <script>
         const STORAGE_KEY = 'market_xy_plus_items_v1';
+        const CALIB_IMG_KEY = 'market_calib_image_v1';
         const SHOW_ITEMS_KEY = 'market_show_items_bar_v1';
         const SHOW_TABLE_KEY = 'market_show_results_table_v1';
         const SHOW_CARDS_KEY = 'market_show_results_cards_v1';
@@ -790,6 +790,7 @@
         let image1 = null;
         let image2 = null;
         let calibImg = null;
+        let sharedCalibBase64 = loadCalibImagePref();
         let drawMode = 'icon';
         let isDragging = false;
         let startPt = null;
@@ -802,6 +803,25 @@
         let trackedItems = loadTrackedItems();
         let selectedFilterIds = new Set();
         let scannedDraftItems = [];
+
+        function loadCalibImagePref() {
+            try {
+                return localStorage.getItem(CALIB_IMG_KEY) || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveCalibImagePref(b64) {
+            sharedCalibBase64 = b64 || null;
+            try {
+                if (sharedCalibBase64) {
+                    localStorage.setItem(CALIB_IMG_KEY, sharedCalibBase64);
+                } else {
+                    localStorage.removeItem(CALIB_IMG_KEY);
+                }
+            } catch (e) {}
+        }
 
         function getActiveItemsForSearch() {
             if (!selectedFilterIds || selectedFilterIds.size === 0) {
@@ -972,20 +992,84 @@
             return [];
         }
 
-        function saveTrackedItems() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(trackedItems));
+        function saveTrackedItems(shouldSyncCloud = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(trackedItems));
+            } catch (e) {}
             syncFilterUI();
             renderItemsBar();
+            if (shouldSyncCloud) {
+                syncTemplateToCloud(false);
+            }
         }
 
-        function resetSavedItems() {
+        // جلب القالب المشترك (الأيقونات + الإحداثيات + صورة المعايرة) لأي مستخدم عند فتح الصفحة
+        async function loadSharedTemplateOnBoot() {
+            const status = document.getElementById('statusText');
+            try {
+                const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}?action=get_template`);
+                const data = await res.json();
+                const tpl = data?.result?.template;
+
+                if (res.ok && data.ok !== false && tpl) {
+                    if (Array.isArray(tpl.items) && tpl.items.length > 0) {
+                        trackedItems = tpl.items;
+                        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trackedItems)); } catch (e) {}
+                        syncFilterUI();
+                        renderItemsBar();
+                    }
+                    if (tpl.calib_image) {
+                        saveCalibImagePref(tpl.calib_image);
+                    }
+                    if (trackedItems.length > 0 && status) {
+                        status.innerText = `تم تحميل (${trackedItems.length}) عنصر جاهز (أيقونات + إحداثيات) تلقائياً. ارفع صورة السوق واقرأ مباشرة.`;
+                    }
+                }
+            } catch (e) {
+                // إذا لم يتوفر اتصال أو لم يُنشأ جدول القالب بعد، يستمر بالبيانات المحلية دون تعطيل
+            }
+        }
+
+        // إرسال القالب (العناصر + الإحداثيات + صورة المعايرة) ليصل لأي مستخدم
+        async function syncTemplateToCloud(showMessage = true) {
+            const status = document.getElementById('statusText');
+            try {
+                const payload = {
+                    action: 'save_template',
+                    items: trackedItems
+                };
+                if (sharedCalibBase64) {
+                    payload.calib_image = sharedCalibBase64;
+                }
+
+                const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (showMessage && status) {
+                    status.innerText = res.ok && data.ok !== false
+                        ? `تمت مزامنة (${trackedItems.length}) عنصر وإحداثياتها لجميع المستخدمين.`
+                        : `تعذر مزامنة القالب: ${data.error || 'خطأ'}`;
+                }
+            } catch (e) {
+                if (showMessage && status) {
+                    status.innerText = `تعذر الاتصال أثناء مزامنة القالب: ${e.message}`;
+                }
+            }
+        }
+
+        async function resetSavedItems() {
             localStorage.removeItem(STORAGE_KEY);
+            saveCalibImagePref(null);
             trackedItems = [];
             selectedFilterIds.clear();
             editingIndex = null;
             syncFilterUI();
             renderItemsBar();
-            document.getElementById('statusText').innerText = "تم مسح جميع العناصر المحددة.";
+            await syncTemplateToCloud(false);
+            document.getElementById('statusText').innerText = "تم مسح جميع العناصر المحددة محلياً ومزامنة المسح.";
         }
 
         function renderItemsBar() {
@@ -1024,10 +1108,19 @@
             } else if (editingIndex !== null && editingIndex > idx) {
                 editingIndex--;
             }
-            saveTrackedItems();
+            saveTrackedItems(true);
         }
 
-        function openNewCalibrator() {
+        async function resolveCalibSourceImage() {
+            if (image2) return image2;
+            if (image1) return image1;
+            if (sharedCalibBase64) {
+                return await base64ToImage(sharedCalibBase64);
+            }
+            return null;
+        }
+
+        async function openNewCalibrator() {
             editingIndex = null;
             tempIconRect = null;
             tempNumRect = null;
@@ -1040,11 +1133,11 @@
 
             const panel = document.getElementById('calibPanel');
             panel.classList.add('active');
-            const sourceImg = image2 || image1;
+            const sourceImg = await resolveCalibSourceImage();
             if (sourceImg) loadCalibImageFromImg(sourceImg);
         }
 
-        function editItem(idx) {
+        async function editItem(idx) {
             const item = trackedItems[idx];
             if (!item) return;
 
@@ -1074,7 +1167,7 @@
 
             const panel = document.getElementById('calibPanel');
             panel.classList.add('active');
-            const sourceImg = image2 || image1;
+            const sourceImg = await resolveCalibSourceImage();
             if (sourceImg) {
                 loadCalibImageFromImg(sourceImg);
             } else {
@@ -1109,12 +1202,26 @@
             }
         }
 
+        function imageToCompressedBase64(img, maxDim = 900, quality = 0.72) {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            return c.toDataURL('image/jpeg', quality);
+        }
+
         function loadImage(file, callback) {
             const reader = new FileReader();
             reader.onload = function(e) {
+                const rawDataUrl = e.target.result;
                 const img = new Image();
-                img.onload = function() { callback(img); };
-                img.src = e.target.result;
+                img.onload = function() {
+                    callback(img, rawDataUrl);
+                };
+                img.src = rawDataUrl;
             };
             reader.readAsDataURL(file);
         }
@@ -1282,15 +1389,19 @@
                 searchRadiusPx: radius
             };
 
-            if (editingIndex !== null && trackedItems[editingIndex]) {
-                trackedItems[editingIndex] = itemObj;
-                document.getElementById('statusText').innerText = `تم تحديث العنصر "${name}" بنجاح.`;
-            } else {
-                trackedItems.push(itemObj);
-                document.getElementById('statusText').innerText = `تم حفظ العنصر "${name}" بنجاح.`;
+            if (calibImg) {
+                saveCalibImagePref(imageToCompressedBase64(calibImg));
             }
 
-            saveTrackedItems();
+            if (editingIndex !== null && trackedItems[editingIndex]) {
+                trackedItems[editingIndex] = itemObj;
+                document.getElementById('statusText').innerText = `تم تحديث العنصر "${name}" ومزامنته للجميع.`;
+            } else {
+                trackedItems.push(itemObj);
+                document.getElementById('statusText').innerText = `تم حفظ العنصر "${name}" ومزامنته للجميع.`;
+            }
+
+            saveTrackedItems(true);
             cancelCalibrator();
         }
 
@@ -1301,6 +1412,9 @@
         document.getElementById('imgInput2').addEventListener('change', (e) => {
             if (e.target.files[0]) loadImage(e.target.files[0], (img) => {
                 image2 = img;
+                if (!sharedCalibBase64) {
+                    saveCalibImagePref(imageToCompressedBase64(img));
+                }
                 if (document.getElementById('calibPanel').classList.contains('active')) {
                     loadCalibImageFromImg(img);
                 }
@@ -1308,7 +1422,10 @@
         });
 
         document.getElementById('calibImgInput').addEventListener('change', (e) => {
-            if (e.target.files[0]) loadImage(e.target.files[0], (img) => loadCalibImageFromImg(img));
+            if (e.target.files[0]) loadImage(e.target.files[0], (img) => {
+                saveCalibImagePref(imageToCompressedBase64(img));
+                loadCalibImageFromImg(img);
+            });
         });
 
         function base64ToImage(b64) {
@@ -1938,6 +2055,7 @@
         renderItemsBar();
         syncSwitchState();
         syncViewSwitchesState();
+        loadSharedTemplateOnBoot();
     </script>
 </body>
 </html>
