@@ -53,8 +53,8 @@
             background-color: #2e9e5b;
             color: white;
             border: none;
-            padding: 11px 24px;
-            font-size: 15px;
+            padding: 11px 22px;
+            font-size: 14px;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
@@ -82,7 +82,7 @@
             background-color: #0284c7;
             color: white;
             border: none;
-            padding: 10px 18px;
+            padding: 10px 16px;
             font-size: 13px;
             font-weight: bold;
             border-radius: 8px;
@@ -359,8 +359,7 @@
         }
         .summary-pill strong { color: #38bdf8; }
 
-        /* لوحة التأكيد والتعديل قبل الإرسال */
-        .confirm-panel {
+        .confirm-panel, .db-panel {
             display: none;
             margin-top: 14px;
             background: #171e2b;
@@ -369,7 +368,7 @@
             padding: 14px;
             text-align: right;
         }
-        .confirm-panel.active { display: block; }
+        .confirm-panel.active, .db-panel.active { display: block; }
         .confirm-header {
             display: flex;
             flex-wrap: wrap;
@@ -633,7 +632,7 @@
     <div class="box">
         <h2>بحث بصمة الأيقونة المقاوم للقص وتغير الطول</h2>
         <p style="color: #9ca3af; font-size: 13px;">
-            يمسح أرقام الأسعار والكميات من الصورة، ويتيح لك مراجعتها وتأكيدها أو تعديلها قبل إرسالها إلى جدول الأسعار ذي السطر الواحد.
+            يمسح أرقام الأسعار والكميات من الصورة، ويتيح لك مراجعتها وتأكيدها أو تعديلها قبل إرسالها وتحديثها حسب الاسم في الجدول.
         </p>
 
         <div class="inputs-container">
@@ -651,6 +650,7 @@
             <button id="btnReadNow" class="btn-main" onclick="readDirectNumbers(false)">قراءة أرقام العناصر فوراً</button>
             <button id="btnCompareNow" class="btn-main" style="background-color:#0f766e;" onclick="readDirectNumbers(true)">مقارنة السابق مع الحالي (المتغير فقط)</button>
             <button class="btn-secondary" onclick="openNewCalibrator()">تحديد / إضافة عنصر</button>
+            <button class="btn-secondary" style="background-color:#4338ca;" onclick="fetchSavedMarketItems()">جلب المسجل من الجدول</button>
             <label class="switch-wrapper" title="إظهار أو إخفاء قائمة الأيقونات المحفوظة">
                 <input type="checkbox" id="toggleIconsSwitch" class="switch-input" onchange="toggleItemsBarSwitch(this.checked)">
                 <span class="switch-slider"></span>
@@ -677,21 +677,14 @@
 
         <div id="configuredItemsBar" class="items-list"></div>
 
-        <!-- لوحة تأكيد القراءات وإرسالها إلى الجدول -->
+        <!-- لوحة تأكيد القراءات وإرسالها إلى الجدول حسب الاسم -->
         <div id="confirmPanel" class="confirm-panel">
             <div class="confirm-header">
                 <div>
                     <strong style="color:#38bdf8;">مراجعة وتأكيد البيانات الممسوحة قبل الإرسال</strong>
-                    <span style="font-size:12px; color:#94a3b8; margin-right:6px;">(يمكنك تعديل أي رقم قبل الضغط على إرسال)</span>
+                    <span style="font-size:12px; color:#94a3b8; margin-right:6px;">(يحدّث السطر إذا كان الاسم مسجلاً أو ينشئ سطراً جديداً)</span>
                 </div>
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <label style="font-size:12px; color:#cbd5e1; margin:0;">
-                        الوضع:
-                        <select id="uploadModeSelect" style="margin-top:0; padding:5px 8px; font-size:12px;">
-                            <option value="merge">دمج وتحديث (merge)</option>
-                            <option value="replace">استبدال الكل (replace)</option>
-                        </select>
-                    </label>
+                <div>
                     <button type="button" id="btnConfirmSend" class="btn-send-confirmed" onclick="confirmAndSendToTable()">
                         تأكيد وإرسال إلى الجدول
                     </button>
@@ -699,6 +692,27 @@
             </div>
             <div id="confirmItemsList" class="confirm-list"></div>
             <div id="sendLogBox" class="send-log"></div>
+        </div>
+
+        <!-- لوحة عرض المواد المحفوظة في الجدول -->
+        <div id="dbPanel" class="db-panel">
+            <div class="confirm-header">
+                <strong style="color:#a5b4fc;">المواد المسجلة حالياً في جدول الأسعار</strong>
+                <button type="button" class="btn-danger" onclick="document.getElementById('dbPanel').classList.remove('active')">إغلاق</button>
+            </div>
+            <div class="results-table-wrap" style="margin-top:0;">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>السعر</th>
+                            <th>الكمية</th>
+                            <th>آخر تحديث</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dbTableBody"></tbody>
+                </table>
+            </div>
         </div>
 
         <div id="calibPanel" class="calib-panel">
@@ -1615,7 +1629,6 @@
             const sendBtn = document.getElementById('btnConfirmSend');
             const logBox = document.getElementById('sendLogBox');
             const status = document.getElementById('statusText');
-            const mode = document.getElementById('uploadModeSelect')?.value || 'merge';
 
             const checks = Array.from(document.querySelectorAll('.confirm-check'));
             const itemsToSend = [];
@@ -1633,8 +1646,7 @@
                 const qtyVal = qtyEl && qtyEl.value.trim() !== '' ? Number(qtyEl.value.trim()) : null;
 
                 itemsToSend.push({
-                    id: base.id || base.name,
-                    name: base.name,
+                    name: String(base.name || '').trim(),
                     price: Number.isFinite(priceVal) ? priceVal : null,
                     qty: Number.isFinite(qtyVal) ? qtyVal : null
                 });
@@ -1646,7 +1658,7 @@
             }
 
             if (sendBtn) sendBtn.disabled = true;
-            status.innerText = `جاري إرسال (${itemsToSend.length}) عنصر مؤكد إلى الجدول...`;
+            status.innerText = `جاري تحديث/إنشاء (${itemsToSend.length}) عنصر حسب الاسم في الجدول...`;
 
             try {
                 const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}`, {
@@ -1654,7 +1666,6 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         action: 'upsert',
-                        mode,
                         items: itemsToSend
                     })
                 });
@@ -1666,7 +1677,7 @@
                 }
 
                 if (res.ok && data.ok !== false) {
-                    status.innerText = `تم تحديث السطر في الجدول بنجاح (${itemsToSend.length} عنصر).`;
+                    status.innerText = `تم حفظ وتحديث (${itemsToSend.length}) عنصر حسب الاسم في الجدول بنجاح.`;
                 } else {
                     status.innerText = `تعذر تحديث الجدول: ${data.error || 'خطأ غير معروف'}`;
                 }
@@ -1678,6 +1689,45 @@
                 status.innerText = 'خطأ في الاتصال بالسيرفر أثناء الإرسال.';
             } finally {
                 if (sendBtn) sendBtn.disabled = false;
+            }
+        }
+
+        async function fetchSavedMarketItems() {
+            const status = document.getElementById('statusText');
+            const dbPanel = document.getElementById('dbPanel');
+            const dbBody = document.getElementById('dbTableBody');
+            status.innerText = 'جاري جلب المواد المسجلة من الجدول...';
+
+            try {
+                const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}?action=list`);
+                const data = await res.json();
+                const rows = Array.isArray(data?.result?.rows) ? data.result.rows : [];
+
+                if (!res.ok || data.ok === false) {
+                    status.innerText = `تعذر الجلب: ${data.error || 'خطأ غير معروف'}`;
+                    return;
+                }
+
+                dbBody.innerHTML = '';
+                if (rows.length === 0) {
+                    dbBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8;">لا توجد مواد مسجلة في الجدول بعد.</td></tr>`;
+                } else {
+                    rows.forEach((r) => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong>${r.name}</strong></td>
+                            <td style="direction:ltr; text-align:right; color:#4ade80;">${r.price ?? '—'}</td>
+                            <td style="direction:ltr; text-align:right; color:#c084fc;">${r.qty ?? '—'}</td>
+                            <td style="direction:ltr; text-align:right; color:#94a3b8; font-size:12px;">${r.updated_at ? new Date(r.updated_at).toLocaleString('ar-DZ') : '—'}</td>
+                        `;
+                        dbBody.appendChild(tr);
+                    });
+                }
+
+                dbPanel.classList.add('active');
+                status.innerText = `تم جلب (${rows.length}) مادة مسجلة من الجدول.`;
+            } catch (err) {
+                status.innerText = `خطأ أثناء الجلب: ${err.message}`;
             }
         }
 
@@ -1778,7 +1828,6 @@
 
                 renderedCount++;
                 collectedDrafts.push({
-                    id: item.id,
                     name: item.name,
                     price: newPrice,
                     qty: item.qtyOffset ? newQty : null
