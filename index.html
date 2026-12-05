@@ -3,287 +3,229 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>War Era Bot — تسجيل الزوار</title>
+  <title>إرسال تحديث أسعار المواد إلى الجدول</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --text: #f9fafb;
+      --bg: #161920;
+      --card: #222733;
+      --surface: #181c24;
+      --border: #353c4d;
+      --text: #ffffff;
       --muted: #9ca3af;
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --border: #1f2937;
-      --surface: #030712;
+      --accent: #0284c7;
+      --green: #2e9e5b;
+      --red: #dc2626;
     }
 
-    body.light {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #4b5563;
-      --accent: #059669;
-      --accent-hover: #047857;
-      --border: #e5e7eb;
-      --surface: #f9fafb;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
+    * { box-sizing: border-box; font-family: 'Cairo', Tahoma, sans-serif; }
 
     body {
       margin: 0;
-      padding: 20px;
+      padding: 16px;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s, color 0.2s;
     }
 
     .box {
-      width: 100%;
-      max-width: 560px;
+      max-width: 820px;
+      margin: auto;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
 
-    .top {
+    h2 { margin: 0 0 6px; color: #38bdf8; }
+    .hint { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+
+    .controls-top {
       display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .title {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      margin: 4px 0 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .theme-btn {
       background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      white-space: nowrap;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 11px 12px;
-      margin-bottom: 16px;
+      padding: 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.95rem;
-      direction: ltr;
     }
 
-    .submit-btn {
-      width: 100%;
-      padding: 13px;
+    .controls-top label { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+
+    select, input {
+      background: #11141a;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .item-row { grid-template-columns: 1fr 1fr; }
+      .item-row .item-name { grid-column: 1 / -1; }
+    }
+
+    button {
       border: none;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 1rem;
-      font-weight: 700;
+      border-radius: 8px;
+      padding: 9px 14px;
+      color: #fff;
+      font-weight: bold;
       cursor: pointer;
-      transition: background 0.2s, opacity 0.2s;
+      font-size: 13px;
     }
 
-    .submit-btn:hover {
-      background: var(--accent-hover);
-    }
+    .btn-add { background: var(--accent); }
+    .btn-send { background: var(--green); padding: 11px 22px; font-size: 14px; }
+    .btn-del { background: var(--red); padding: 8px 10px; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .submit-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .meta {
-      margin-top: 14px;
+    .actions {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .status {
+      margin-top: 14px;
+      font-weight: bold;
+      font-size: 13px;
+      color: #fbbf24;
     }
 
     pre {
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 10px;
+      margin-top: 10px;
+      background: #11141a;
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      overflow-x: auto;
+      border-radius: 10px;
+      padding: 12px;
       direction: ltr;
       text-align: left;
-      font-size: 0.88rem;
-      line-height: 1.5;
-      min-height: 110px;
+      font-size: 12px;
+      overflow-x: auto;
+      color: #e2e8f0;
     }
   </style>
 </head>
 <body>
-  <main class="box">
-    <header class="top">
-      <div>
-        <h1 class="title">تسجيل بيانات الزائر</h1>
-        <p class="subtitle">الإرسال إلى جدول visitors (حسب IP تلقائياً إذا تُرك فارغاً)</p>
-      </div>
-      <button type="button" class="theme-btn" id="themeToggle">المظهر: داكن</button>
-    </header>
+  <div class="box">
+    <h2>تحديث أسعار المواد (سطر واحد في الجدول)</h2>
+    <p class="hint">يُرسل التحديث عبر السيرفر إلى الدالة <code>saveMarketPrices</code> لتحديث السطر الوحيد في جدول الأسعار.</p>
 
-    <form id="visitorForm">
-      <label for="visitorRef">visitor_ref (اختياري — يُلتقط IP تلقائياً)</label>
-      <input type="text" id="visitorRef" placeholder="يُلتقط تلقائياً من IP الجهاز..." />
-
-      <label for="sourceInput">source</label>
-      <input type="text" id="sourceInput" value="github_pages" required />
-
-      <label for="deviceType">device_type</label>
-      <select id="deviceType">
-        <option value="auto">تلقائي (حسب الجهاز)</option>
-        <option value="mobile">mobile</option>
-        <option value="desktop">desktop</option>
-        <option value="tablet">tablet</option>
-      </select>
-
-      <button type="submit" class="submit-btn" id="submitBtn">إرسال إلى الجدول</button>
-    </form>
-
-    <div class="meta">
-      <span id="statusLabel">جاهز</span>
-      <span id="durationLabel"></span>
+    <div class="controls-top">
+      <label>
+        وضع التحديث:
+        <select id="saveMode">
+          <option value="merge">دمج وتحديث المواد المرسلة (merge)</option>
+          <option value="replace">استبدال كامل قائمة المواد في السطر (replace)</option>
+        </select>
+      </label>
+      <button type="button" class="btn-add" onclick="addRow()">+ إضافة مادة</button>
     </div>
 
-    <pre id="resultBox">{ "status": "ready" }</pre>
-  </main>
+    <div id="itemsRows"></div>
+
+    <div class="actions">
+      <button type="button" id="sendBtn" class="btn-send" onclick="sendPrices()">حفظ وتحديث السطر في الجدول</button>
+    </div>
+
+    <div id="statusMsg" class="status">جاهز للإرسال</div>
+    <pre id="responseBox">{ "ready": true }</pre>
+  </div>
 
   <script>
     const API_BASE = "https://war-era-bot-qwbh.onrender.com";
-    const FN_NAME = "logVisitor";
+    const FN_NAME = "saveMarketPrices";
 
-    const themeToggle = document.getElementById("themeToggle");
-    const form = document.getElementById("visitorForm");
-    const visitorRefInput = document.getElementById("visitorRef");
-    const submitBtn = document.getElementById("submitBtn");
-    const statusLabel = document.getElementById("statusLabel");
-    const durationLabel = document.getElementById("durationLabel");
-    const resultBox = document.getElementById("resultBox");
+    const itemsRows = document.getElementById("itemsRows");
+    const statusMsg = document.getElementById("statusMsg");
+    const responseBox = document.getElementById("responseBox");
+    const sendBtn = document.getElementById("sendBtn");
 
-    function applyTheme(mode) {
-      const isLight = mode === "light";
-      document.body.classList.toggle("light", isLight);
-      themeToggle.textContent = isLight ? "المظهر: فاتح" : "المظهر: داكن";
-      localStorage.setItem("war_era_theme", mode);
+    function addRow(name = "", price = "", qty = "") {
+      const row = document.createElement("div");
+      row.className = "item-row";
+      row.innerHTML = `
+        <input type="text" class="item-name" placeholder="اسم المادة (مثال: فلاذ)" value="${escapeAttr(name)}" />
+        <input type="number" step="any" class="item-price" placeholder="السعر" value="${escapeAttr(price)}" />
+        <input type="number" step="any" class="item-qty" placeholder="الكمية (اختياري)" value="${escapeAttr(qty)}" />
+        <button type="button" class="btn-del" onclick="this.parentElement.remove()">حذف</button>
+      `;
+      itemsRows.appendChild(row);
     }
 
-    applyTheme(localStorage.getItem("war_era_theme") === "light" ? "light" : "dark");
-
-    themeToggle.addEventListener("click", () => {
-      const next = document.body.classList.contains("light") ? "dark" : "light";
-      applyTheme(next);
-    });
-
-    function detectDevice() {
-      return /mobile|android|iphone|ipad/i.test(navigator.userAgent) ? "mobile" : "desktop";
+    function escapeAttr(val) {
+      return String(val ?? "").replace(/"/g, "&quot;");
     }
 
-    async function fetchClientIp() {
-      try {
-        const res = await fetch("https://api.ipify.org?format=json");
-        if (!res.ok) return "";
-        const data = await res.json();
-        return data && data.ip ? String(data.ip).trim() : "";
-      } catch (_) {
-        return "";
+    function collectItems() {
+      const rows = Array.from(itemsRows.querySelectorAll(".item-row"));
+      const items = [];
+      for (const r of rows) {
+        const name = r.querySelector(".item-name").value.trim();
+        const priceRaw = r.querySelector(".item-price").value.trim();
+        const qtyRaw = r.querySelector(".item-qty").value.trim();
+        if (!name) continue;
+        items.push({
+          id: name,
+          name,
+          price: priceRaw === "" ? null : Number(priceRaw),
+          qty: qtyRaw === "" ? null : Number(qtyRaw)
+        });
       }
+      return items;
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
-      const ip = await fetchClientIp();
-      if (ip && !visitorRefInput.value.trim()) {
-        visitorRefInput.value = ip;
-      }
-    });
+    async function sendPrices() {
+      const items = collectItems();
+      const mode = document.getElementById("saveMode").value;
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      let visitor_ref = visitorRefInput.value.trim();
-      if (!visitor_ref) {
-        visitor_ref = await fetchClientIp();
-        if (visitor_ref) visitorRefInput.value = visitor_ref;
+      if (items.length === 0) {
+        statusMsg.textContent = "أدخل اسم مادة واحدة على الأقل قبل الإرسال.";
+        return;
       }
 
-      const source = document.getElementById("sourceInput").value.trim() || "web";
-      const selectedDevice = document.getElementById("deviceType").value;
-      const device_type = selectedDevice === "auto" ? detectDevice() : selectedDevice;
-
-      submitBtn.disabled = true;
-      statusLabel.textContent = "جاري الإرسال...";
-      durationLabel.textContent = "";
-      const start = performance.now();
+      sendBtn.disabled = true;
+      statusMsg.textContent = "جاري الإرسال وتحديث السطر...";
 
       try {
-        const payload = {
-          op: "visit",
-          source,
-          device_type
-        };
-        if (visitor_ref) {
-          payload.visitor_ref = visitor_ref;
-        }
-
         const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            op: "update_prices",
+            mode,
+            items
+          })
         });
 
         const data = await res.json();
-        const seconds = ((performance.now() - start) / 1000).toFixed(2);
-
-        statusLabel.textContent = res.ok && data.ok !== false ? "تم الحفظ في الجدول" : "تعذر الحفظ";
-        durationLabel.textContent = `${seconds}s`;
-        resultBox.textContent = JSON.stringify(data, null, 2);
+        responseBox.textContent = JSON.stringify(data, null, 2);
+        statusMsg.textContent = res.ok && data.ok !== false
+          ? `تم تحديث السطر بنجاح (${items.length} مادة).`
+          : "حدث خطأ أثناء التحديث.";
       } catch (err) {
-        statusLabel.textContent = "خطأ في الاتصال";
-        resultBox.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+        statusMsg.textContent = "تعذر الاتصال بالسيرفر.";
+        responseBox.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
       } finally {
-        submitBtn.disabled = false;
+        sendBtn.disabled = false;
       }
-    });
+    }
+
+    // صف افتراضي للبدء السريع
+    addRow();
   </script>
 </body>
 </html>
