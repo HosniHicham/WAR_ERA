@@ -682,7 +682,7 @@
             <div class="confirm-header">
                 <div>
                     <strong style="color:#38bdf8;">مراجعة وتأكيد البيانات الممسوحة قبل الإرسال</strong>
-                    <span style="font-size:12px; color:#94a3b8; margin-right:6px;">(يُتجاهل تلقائياً أي عنصر سعره غير مقروء ما لم تُدخل له سعراً)</span>
+                    <span style="font-size:12px; color:#94a3b8; margin-right:6px;">(العناصر غير المقروءة تبدأ بعلامة صح ملغاة ولا تُرسل إلا بعد إدخال سعر وتفعيل الصح)</span>
                 </div>
                 <div>
                     <button type="button" id="btnConfirmSend" class="btn-send-confirmed" onclick="confirmAndSendToTable()">
@@ -1718,10 +1718,11 @@
                 box.className = 'confirm-item-box';
                 box.innerHTML = `
                     <div class="confirm-item-top">
-                        <span>${d.name}</span>
-                        <span style="font-size:11px; color:${hasValidPrice ? '#4ade80' : '#f87171'};">
-                            ${hasValidPrice ? 'يُرسل تلقائياً' : 'غير مقروء (يُتجاهل)'}
-                        </span>
+                        <span>${d.name} ${!hasValidPrice ? '<small style="color:#f87171;">(غير مقروء)</small>' : ''}</span>
+                        <label style="font-size:11px; color:#cbd5e1; cursor:pointer; display:flex; align-items:center; gap:4px; margin:0;">
+                            <input type="checkbox" class="confirm-check" data-idx="${index}" ${hasValidPrice ? 'checked' : ''} />
+                            إرسال
+                        </label>
                     </div>
                     <div class="confirm-inputs">
                         <label>
@@ -1743,9 +1744,14 @@
             const logBox = document.getElementById('sendLogBox');
             const status = document.getElementById('statusText');
 
+            const checks = Array.from(document.querySelectorAll('.confirm-check'));
             const itemsToSend = [];
 
-            scannedDraftItems.forEach((base, idx) => {
+            checks.forEach((chk) => {
+                if (!chk.checked) return;
+
+                const idx = Number(chk.dataset.idx);
+                const base = scannedDraftItems[idx];
                 if (!base) return;
 
                 const priceEl = document.querySelector(`.confirm-price[data-idx="${idx}"]`);
@@ -1766,7 +1772,7 @@
             });
 
             if (itemsToSend.length === 0) {
-                status.innerText = 'لا توجد عناصر بسعر صالح للإرسال (تم تجاهل العناصر ذات السعر غير المقروء).';
+                status.innerText = 'لا توجد عناصر محددة بعلامة (✓) بسعر صالح للإرسال.';
                 return;
             }
 
