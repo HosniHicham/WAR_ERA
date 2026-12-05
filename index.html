@@ -682,7 +682,7 @@
             <div class="confirm-header">
                 <div>
                     <strong style="color:#38bdf8;">مراجعة وتأكيد البيانات الممسوحة قبل الإرسال</strong>
-                    <span style="font-size:12px; color:#94a3b8; margin-right:6px;">(يحدّث السطر إذا كان الاسم مسجلاً أو ينشئ سطراً جديداً)</span>
+                    <span style="font-size:12px; color:#94a3b8; margin-right:6px;">(يُتجاهل تلقائياً أي عنصر سعره غير مقروء ما لم تُدخل له سعراً)</span>
                 </div>
                 <div>
                     <button type="button" id="btnConfirmSend" class="btn-send-confirmed" onclick="confirmAndSendToTable()">
@@ -1003,7 +1003,6 @@
             }
         }
 
-        // جلب القالب المشترك (الأيقونات + الإحداثيات + صورة المعايرة) لأي مستخدم عند فتح الصفحة
         async function loadSharedTemplateOnBoot() {
             const status = document.getElementById('statusText');
             try {
@@ -1025,12 +1024,9 @@
                         status.innerText = `تم تحميل (${trackedItems.length}) عنصر جاهز (أيقونات + إحداثيات) تلقائياً. ارفع صورة السوق واقرأ مباشرة.`;
                     }
                 }
-            } catch (e) {
-                // إذا لم يتوفر اتصال أو لم يُنشأ جدول القالب بعد، يستمر بالبيانات المحلية دون تعطيل
-            }
+            } catch (e) {}
         }
 
-        // إرسال القالب (العناصر + الإحداثيات + صورة المعايرة) ليصل لأي مستخدم
         async function syncTemplateToCloud(showMessage = true) {
             const status = document.getElementById('statusText');
             try {
@@ -1717,15 +1713,15 @@
 
             list.innerHTML = '';
             draftItems.forEach((d, index) => {
+                const hasValidPrice = d.price !== null && d.price !== undefined && Number.isFinite(Number(d.price));
                 const box = document.createElement('div');
                 box.className = 'confirm-item-box';
                 box.innerHTML = `
                     <div class="confirm-item-top">
                         <span>${d.name}</span>
-                        <label style="font-size:11px; color:#cbd5e1; cursor:pointer; display:flex; align-items:center; gap:4px; margin:0;">
-                            <input type="checkbox" class="confirm-check" data-idx="${index}" checked />
-                            إرسال
-                        </label>
+                        <span style="font-size:11px; color:${hasValidPrice ? '#4ade80' : '#f87171'};">
+                            ${hasValidPrice ? 'يُرسل تلقائياً' : 'غير مقروء (يُتجاهل)'}
+                        </span>
                     </div>
                     <div class="confirm-inputs">
                         <label>
@@ -1747,13 +1743,9 @@
             const logBox = document.getElementById('sendLogBox');
             const status = document.getElementById('statusText');
 
-            const checks = Array.from(document.querySelectorAll('.confirm-check'));
             const itemsToSend = [];
 
-            checks.forEach((chk) => {
-                if (!chk.checked) return;
-                const idx = Number(chk.dataset.idx);
-                const base = scannedDraftItems[idx];
+            scannedDraftItems.forEach((base, idx) => {
                 if (!base) return;
 
                 const priceEl = document.querySelector(`.confirm-price[data-idx="${idx}"]`);
@@ -1762,15 +1754,19 @@
                 const priceVal = priceEl && priceEl.value.trim() !== '' ? Number(priceEl.value.trim()) : null;
                 const qtyVal = qtyEl && qtyEl.value.trim() !== '' ? Number(qtyEl.value.trim()) : null;
 
+                if (priceVal === null || !Number.isFinite(priceVal)) {
+                    return;
+                }
+
                 itemsToSend.push({
                     name: String(base.name || '').trim(),
-                    price: Number.isFinite(priceVal) ? priceVal : null,
-                    qty: Number.isFinite(qtyVal) ? qtyVal : null
+                    price: priceVal,
+                    qty: qtyVal !== null && Number.isFinite(qtyVal) ? qtyVal : null
                 });
             });
 
             if (itemsToSend.length === 0) {
-                status.innerText = 'اختر عنصراً واحداً على الأقل لتأكيد إرساله إلى الجدول.';
+                status.innerText = 'لا توجد عناصر بسعر صالح للإرسال (تم تجاهل العناصر ذات السعر غير المقروء).';
                 return;
             }
 
