@@ -1,5 +1,5 @@
-const ADMIN_PASSCODE = 'NOVA2026'; // غيّر رمز دخول الإدارة هنا
-const ADMIN_SESSION_KEY = 'nova_market_admin_auth_v1';
+const AUTH_FN_NAME = 'auth_check';
+const AUTH_SESSION_KEY = 'nova_admin_verified_v1';
 
 const STORAGE_KEY = 'market_xy_plus_items_v1';
 const CALIB_IMG_KEY = 'market_calib_image_v1';
@@ -36,13 +36,20 @@ function initSplashScreen() {
     }, 1500);
 }
 
-/* ---------------- 2) سياسة الدخول (زائر / إدارة) ---------------- */
+/* ---------------- 2) سياسة الدخول عبر auth_check ---------------- */
 function isAdminAuthenticated() {
     try {
-        return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+        return sessionStorage.getItem(AUTH_SESSION_KEY) === '1';
     } catch (e) {
         return false;
     }
+}
+
+function setAdminAuthenticated(flag) {
+    try {
+        if (flag) sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+        else sessionStorage.removeItem(AUTH_SESSION_KEY);
+    } catch (e) {}
 }
 
 function applyAccessPolicyUI() {
@@ -65,26 +72,51 @@ function applyAccessPolicyUI() {
     }
 }
 
-function loginAsAdmin() {
+async function loginAsAdmin() {
     const input = document.getElementById('adminPassInput');
     const status = document.getElementById('statusText');
-    const entered = String(input?.value || '').trim();
+    const enteredCode = String(input?.value || '').trim();
 
-    if (entered === ADMIN_PASSCODE) {
-        try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (e) {}
-        if (input) input.value = '';
+    if (!enteredCode) {
+        if (status) status.innerText = 'يرجى إدخال رمز الإدارة.';
+        return;
+    }
+
+    if (status) status.innerText = 'جاري التحقق من الرمز...';
+
+    try {
+        const res = await fetch(`${API_BASE}/run/${encodeURIComponent(AUTH_FN_NAME)}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ code: enteredCode })
+        });
+
+        const data = await res.json();
+        const isAuthorized = Boolean(res.ok && data?.ok !== false && data?.result?.authorized);
+
+        setAdminAuthenticated(isAuthorized);
+        if (isAuthorized && input) input.value = '';
         applyAccessPolicyUI();
-        if (status) status.innerText = 'تم تسجيل الدخول كمشرف بنجاح.';
-    } else {
-        if (status) status.innerText = 'رمز دخول الإدارة غير صحيح.';
+
+        if (status) {
+            status.innerText = isAuthorized
+                ? 'تم تسجيل الدخول كمشرف بنجاح.'
+                : (data?.result?.message || 'رمز الإدارة غير صحيح.');
+        }
+    } catch (err) {
+        setAdminAuthenticated(false);
+        applyAccessPolicyUI();
+        if (status) status.innerText = `تعذر الاتصال للتحقق: ${err.message}`;
     }
 }
 
 function logoutAdmin() {
-    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
+    setAdminAuthenticated(false);
     applyAccessPolicyUI();
     const status = document.getElementById('statusText');
-    if (status) status.innerText = 'تمت العودة إلى وضع الزائر (مشاهدة السوق فقط).';
+    if (status) status.innerText = 'تم تسجيل الخروج والعودة إلى وضع الزائر.';
 }
 
 /* ---------------- 3) التخزين والقالب المشترك ---------------- */
@@ -741,7 +773,7 @@ function renderConfirmPanel(draftItems) {
         box.className = 'confirm-item-box';
         box.innerHTML = `
             <div class="confirm-item-top">
-                <span>${d.name}</span>
+                <span>${d.name} ${!hasValidPrice ? '<small style="color:#f87171;">(غير مقروء)</small>' : ''}</span>
                 <label style="font-size:11px; color:#cbd5e1; cursor:pointer; display:flex; align-items:center; gap:4px; margin:0;">
                     <input type="checkbox" class="confirm-check" data-idx="${idx}" ${hasValidPrice ? 'checked' : ''} />
                     إرسال
@@ -907,6 +939,10 @@ document.getElementById('calibImgInput')?.addEventListener('change', (e) => {
         im.src = ev.target.result;
     };
     r.readAsDataURL(f);
+});
+
+document.getElementById('adminPassInput')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loginAsAdmin();
 });
 
 initSplashScreen();
