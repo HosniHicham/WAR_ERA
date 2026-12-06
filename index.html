@@ -40,7 +40,7 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
         }
         #splashScreen.hidden {
             opacity: 0;
@@ -682,5 +682,25 @@
     </div>
 
     <script src="app.js"></script>
+    <script>
+        (function guardSplashScreen() {
+            function closeSplash() {
+                const splash = document.getElementById('splashScreen');
+                if (!splash) return;
+                splash.classList.add('hidden');
+                splash.style.opacity = '0';
+                splash.style.visibility = 'hidden';
+                splash.style.pointerEvents = 'none';
+                setTimeout(() => { splash.style.display = 'none'; }, 350);
+            }
+
+            setTimeout(closeSplash, 1600);
+            if (document.readyState === 'complete') {
+                setTimeout(closeSplash, 500);
+            } else {
+                window.addEventListener('load', () => setTimeout(closeSplash, 500), { once: true });
+            }
+        })();
+    </script>
 </body>
 </html>
