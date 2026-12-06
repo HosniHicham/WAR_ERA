@@ -184,11 +184,20 @@
         body.is-admin .admin-only-block { display: block !important; }
         .admin-only-block { display: none !important; }
 
+        .scanner-section {
+            background: #101929;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+            text-align: right;
+        }
+
         .inputs-container {
             display: flex;
             justify-content: space-around;
             gap: 12px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             flex-wrap: wrap;
         }
         .input-group {
@@ -198,6 +207,7 @@
             flex: 1;
             min-width: 220px;
             border: 1px solid var(--border-subtle);
+            text-align: center;
         }
         input[type="file"], input[type="text"], input[type="number"], input[type="password"] {
             color: var(--text-main);
@@ -270,6 +280,16 @@
             align-items: center;
             gap: 8px;
         }
+
+        .player-scan-results {
+            display: none;
+            margin-top: 12px;
+            background: #0d1422;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px;
+        }
+        .player-scan-results.active { display: block; }
 
         .elastic-filter-box {
             margin-top: 14px;
@@ -402,6 +422,9 @@
             font-weight: bold;
             direction: ltr;
         }
+        .delta-up { color: #4ade80; font-weight: bold; direction: ltr; }
+        .delta-down { color: #f87171; font-weight: bold; direction: ltr; }
+        .delta-same { color: #94a3b8; direction: ltr; }
 
         .items-list {
             display: flex;
@@ -519,10 +542,10 @@
             <button type="button" class="btn-secondary" onclick="fetchSavedMarketItems()">تحديث الأسعار الآن</button>
         </div>
 
-        <!-- 2) سياسة الدخول: عرض عام للزائر + وضع إدارة برمز دخول -->
+        <!-- 2) سياسة الدخول: اللاعب يقرأ ويقارن + الإدارة تدير القالب وتنشر -->
         <div class="access-bar">
             <div>
-                <span id="roleBadge" class="access-badge role-viewer">وضع الزائر (مشاهدة السوق فقط)</span>
+                <span id="roleBadge" class="access-badge role-viewer">وضع اللاعب (قراءة ومقارنة + مشاهدة السوق)</span>
             </div>
             <div id="viewerLoginForm" class="admin-login-inline">
                 <input type="password" id="adminPassInput" placeholder="رمز دخول الإدارة" style="width:145px;">
@@ -533,8 +556,11 @@
             </div>
         </div>
 
-        <!-- أدوات المسح والتعديل تظهر في وضع الإدارة فقط -->
-        <div class="admin-only-block">
+        <!-- مسح وقراءة ومقارنة الأرقام متاح للاعبين والمشرف -->
+        <div class="scanner-section">
+            <div style="margin-bottom:8px;">
+                <strong style="color:var(--accent-cyan);">مسح وقراءة ومقارنة الأرقام (للاعبين والإدارة)</strong>
+            </div>
             <div class="inputs-container">
                 <div class="input-group">
                     <label><strong>1. صورة السوق السابقة (اختياري للمقارنة):</strong></label><br>
@@ -547,17 +573,39 @@
             </div>
 
             <div class="toolbar-row">
-                <button id="btnReadNow" class="btn-main" onclick="readDirectNumbers(false)">قراءة أرقام العناصر فوراً</button>
-                <button id="btnCompareNow" class="btn-main" style="background-color:#0284c7;" onclick="readDirectNumbers(true)">مقارنة السابق مع الحالي (المتغير فقط)</button>
-                <button class="btn-secondary" onclick="openNewCalibrator()">تحديد / إضافة عنصر</button>
-                <button class="btn-secondary" onclick="syncTemplateToCloud(true)">مزامنة القالب للجميع</button>
-                <button class="btn-danger" onclick="resetSavedItems()">حذف القالب</button>
+                <button type="button" id="btnReadNow" class="btn-main" onclick="readDirectNumbers(false)">قراءة أرقام العناصر فوراً</button>
+                <button type="button" id="btnCompareNow" class="btn-main" style="background-color:#0284c7;" onclick="readDirectNumbers(true)">مقارنة السابق مع الحالي (المتغير فقط)</button>
             </div>
 
+            <!-- نتائج القراءة والمقارنة للاعب -->
+            <div id="playerScanResults" class="player-scan-results">
+                <div class="results-table-wrap">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>العنصر</th>
+                                <th>السابق</th>
+                                <th>الحالي</th>
+                                <th>الفرق</th>
+                            </tr>
+                        </thead>
+                        <tbody id="playerScanTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- أدوات القالب والتعديل تظهر في وضع الإدارة فقط -->
+        <div class="admin-only-block">
+            <div class="toolbar-row" style="margin-bottom:8px;">
+                <button type="button" class="btn-secondary" onclick="openNewCalibrator()">تحديد / إضافة عنصر</button>
+                <button type="button" class="btn-secondary" onclick="syncTemplateToCloud(true)">مزامنة القالب للجميع</button>
+                <button type="button" class="btn-danger" onclick="resetSavedItems()">حذف القالب</button>
+            </div>
             <div id="configuredItemsBar" class="items-list"></div>
         </div>
 
-        <!-- الفلترة متاحة للجميع لمشاهدة عنصر محدد أو الكل -->
+        <!-- الفلترة متاحة للجميع -->
         <div class="elastic-filter-box">
             <div class="filter-header">
                 <div class="filter-title">
@@ -574,10 +622,10 @@
 
         <div id="statusText" class="status"></div>
 
-        <!-- لوحة تأكيد القراءات وإرسالها (للإدارة فقط، وبدون حقل كمية في الجدول العام) -->
+        <!-- لوحة تأكيد القراءات وإرسالها إلى الجدول العام (للإدارة فقط) -->
         <div id="confirmPanel" class="confirm-panel admin-only-block">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <strong style="color:var(--accent-cyan);">تأكيد الأسعار الممسوحة قبل تحديث جدول السوق</strong>
+                <strong style="color:var(--accent-cyan);">تأكيد الأسعار الممسوحة قبل تحديث جدول السوق العام</strong>
                 <button type="button" id="btnConfirmSend" class="btn-send-confirmed" onclick="confirmAndSendToTable()">
                     تأكيد وإرسال إلى الجدول
                 </button>
