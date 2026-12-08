@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول — الرئيسية</title>
+    <title>تسجيل جديد</title>
     <style>
         :root {
             --bg-main: #0f172a;
@@ -14,6 +14,7 @@
             --accent-hover: #0f766e;
             --text: #f8fafc;
             --muted: #94a3b8;
+            --danger: #f87171;
         }
 
         * {
@@ -33,10 +34,9 @@
             padding: 16px;
         }
 
-        /* واجهة الدخول */
-        #loginView {
+        #registerView {
             width: 100%;
-            max-width: 380px;
+            max-width: 390px;
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: 14px;
@@ -44,7 +44,7 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
         }
 
-        #loginView h1 {
+        #registerView h1 {
             font-size: 20px;
             margin-bottom: 18px;
             text-align: center;
@@ -76,7 +76,14 @@
             border-color: var(--accent);
         }
 
-        .btn-login {
+        .msg {
+            min-height: 20px;
+            font-size: 12px;
+            color: var(--danger);
+            margin-bottom: 10px;
+        }
+
+        .btn-register {
             width: 100%;
             padding: 11px;
             border: none;
@@ -88,85 +95,70 @@
             cursor: pointer;
         }
 
-        .btn-login:hover {
+        .btn-register:hover {
             background: var(--accent-hover);
         }
 
-        /* الصفحة الرئيسية الفارغة */
-        #homeView {
-            display: none;
-            width: 100%;
-            max-width: 1100px;
-            min-height: 85vh;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 20px;
-        }
-
-        .home-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .home-header h2 {
-            font-size: 18px;
-        }
-
-        .btn-logout {
-            padding: 7px 14px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: var(--bg-input);
-            color: var(--text);
+        .switch-link {
+            margin-top: 14px;
+            text-align: center;
             font-size: 13px;
-            cursor: pointer;
+            color: var(--muted);
         }
 
-        .home-body {
-            min-height: 65vh;
+        .switch-link a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
 
-    <section id="loginView">
-        <h1>تسجيل الدخول</h1>
-        <form id="loginForm" onsubmit="handleLogin(event)">
+    <section id="registerView">
+        <h1>إنشاء حساب جديد</h1>
+        <form id="registerForm" onsubmit="handleRegister(event)">
             <div class="field">
-                <label for="username">اسم المستخدم أو المعرّف</label>
-                <input type="text" id="username" required>
+                <label for="regUsername">اسم المستخدم أو المعرّف</label>
+                <input type="text" id="regUsername" required autocomplete="username">
             </div>
             <div class="field">
-                <label for="password">كلمة المرور أو الرمز</label>
-                <input type="password" id="password" required>
+                <label for="regPassword">كلمة المرور أو الرمز</label>
+                <input type="password" id="regPassword" required autocomplete="new-password">
             </div>
-            <button type="submit" class="btn-login">دخول</button>
+            <div class="field">
+                <label for="regConfirmPassword">تأكيد كلمة المرور</label>
+                <input type="password" id="regConfirmPassword" required autocomplete="new-password">
+            </div>
+            <div id="regMsg" class="msg"></div>
+            <button type="submit" class="btn-register">تسجيل</button>
         </form>
+        <div class="switch-link">
+            لديك حساب بالفعل؟ <a href="#login" onclick="onGoToLogin(event)">تسجيل الدخول</a>
+        </div>
     </section>
 
-    <main id="homeView">
-        <header class="home-header">
-            <h2>الصفحة الرئيسية</h2>
-            <button type="button" class="btn-logout" onclick="handleLogout()">خروج</button>
-        </header>
-        <div id="homeContent" class="home-body"></div>
-    </main>
-
     <script>
-        function handleLogin(event) {
+        function handleRegister(event) {
             event.preventDefault();
-            document.getElementById('loginView').style.display = 'none';
-            document.getElementById('homeView').style.display = 'block';
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirmPassword').value;
+            const msg = document.getElementById('regMsg');
+
+            if (password !== confirm) {
+                msg.textContent = 'كلمتا المرور غير متطابقتين.';
+                return;
+            }
+
+            msg.textContent = '';
+            // جاهز للربط مع دالة السيرفر الخاصة لتسجيل المستخدم في قاعدة البيانات
+            console.log('Register payload ready:', { username });
         }
 
-        function handleLogout() {
-            document.getElementById('loginForm').reset();
-            document.getElementById('homeView').style.display = 'none';
-            document.getElementById('loginView').style.display = 'block';
+        function onGoToLogin(event) {
+            event.preventDefault();
+            // اربطه بإظهار واجهة الدخول وإخفاء واجهة التسجيل عند دمج الصفحات
         }
     </script>
 </body>
