@@ -1,4 +1,4 @@
-const GATEWAY_URL = 'https://YOUR-GATEWAY-SERVER.example.com'; // استبدله برابط خادم البوابة
+const GATEWAY_URL = 'https://war-era-bot-qwbh.onrender.com'; // استبدله برابط خادم البوابة
 const AUTH_FUNCTION_NAME = 'auth_manager'; // اسم دالة التحقق والإضافة في مستودع الدوال الخاص
 const SESSION_USER_KEY = 'platform_session_user_v1';
 const REQUEST_TIMEOUT_MS = 12000;
