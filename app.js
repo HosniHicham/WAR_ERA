@@ -1,5 +1,5 @@
 const GATEWAY_URL = 'https://war-era-bot-qwbh.onrender.com'; // استبدله برابط خادم البوابة
-const AUTH_FUNCTION_NAME = 'auth_manager'; // اسم دالة التحقق والإضافة في مستودع الدوال الخاص
+const AUTH_FUNCTION_NAME = 'auth_manager';
 const SESSION_USER_KEY = 'platform_session_user_v1';
 const REQUEST_TIMEOUT_MS = 12000;
 
@@ -20,6 +20,17 @@ function getSessionUser() {
     } catch (e) {
         return null;
     }
+}
+
+function enterGuestSession() {
+    const guestUser = {
+        id: null,
+        username: 'زائر',
+        role: 'guest',
+        is_guest: true
+    };
+    saveSessionUser(guestUser);
+    return guestUser;
 }
 
 async function callGatewayFunction(fnName, bodyPayload = {}) {
@@ -55,7 +66,6 @@ async function callGatewayFunction(fnName, bodyPayload = {}) {
     }
 }
 
-// استدعاء دالة التحقق (تسجيل الدخول)
 async function verifyLoginCredentials(username, password) {
     const cleanUsername = String(username || '').trim();
     const cleanPassword = String(password || '');
@@ -71,13 +81,12 @@ async function verifyLoginCredentials(username, password) {
     });
 
     if (res?.ok && res?.user) {
-        saveSessionUser(res.user);
+        saveSessionUser({ ...res.user, is_guest: false });
     }
 
     return res;
 }
 
-// استدعاء دالة الإضافة (تسجيل حساب جديد)
 async function registerNewAccount(username, password) {
     const cleanUsername = String(username || '').trim();
     const cleanPassword = String(password || '');
@@ -93,7 +102,7 @@ async function registerNewAccount(username, password) {
     });
 
     if (res?.ok && res?.user) {
-        saveSessionUser(res.user);
+        saveSessionUser({ ...res.user, is_guest: false });
     }
 
     return res;
