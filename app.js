@@ -1,3 +1,4 @@
+const API_BASE = 'https://war-era-bot-qwbh.onrender.com';
 const AUTH_FN_NAME = 'auth_check';
 const TEMPLATE_FN_NAME = 'template_manager';
 const ADMIN_CODE_SESSION_KEY = 'nova_admin_code_v1';
@@ -43,7 +44,7 @@ async function loginAsAdmin() {
 
     try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 8000);
+        const timer = setTimeout(() => controller.abort(), 12000);
 
         const res = await fetch(`${API_BASE}/run/${encodeURIComponent(AUTH_FN_NAME)}`, {
             method: 'POST',
@@ -90,7 +91,7 @@ function logoutAdmin() {
 async function fetchTemplateFromManager() {
     try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 8000);
+        const timer = setTimeout(() => controller.abort(), 12000);
 
         const res = await fetch(`${API_BASE}/run/${encodeURIComponent(TEMPLATE_FN_NAME)}?mode=get`, {
             signal: controller.signal
