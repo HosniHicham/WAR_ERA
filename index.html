@@ -3,256 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NOVA TECHNOLUTION — سوق الأسعار</title>
-    <script src="logo.js"></script>
+    <title>بحث بصمة الأيقونة المقاوم للقص وتغير الطول</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
-        :root {
-            --bg-main: #0f172a;
-            --bg-card: #162033;
-            --bg-soft: #1e293b;
-            --border-subtle: #2e3d56;
-            --accent-teal: #0d9488;
-            --accent-cyan: #38bdf8;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-        }
-
-        * { box-sizing: border-box; }
-
         body {
             font-family: 'Cairo', Tahoma, sans-serif;
-            background-color: var(--bg-main);
-            color: var(--text-main);
+            background-color: #161920;
+            color: #ffffff;
             text-align: center;
             padding: 16px;
             margin: 0;
         }
-
-        /* 1) الشاشة الافتتاحية تحت شعار الشركة الأم */
-        #splashScreen {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: radial-gradient(circle at top, #17253d 0%, #090d16 75%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            transition: opacity 0.35s ease, visibility 0.35s ease;
-        }
-        #splashScreen.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .splash-logo-frame {
-            max-width: 440px;
-            width: 92%;
-            border-radius: 18px;
-            overflow: hidden;
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 30px rgba(13, 148, 136, 0.2);
-            animation: splashFloat 2.4s ease-in-out infinite;
-        }
-        .splash-logo-frame img {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-        @keyframes splashFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        .splash-title {
-            margin-top: 16px;
-            font-size: 18px;
-            font-weight: bold;
-            color: var(--accent-cyan);
-            letter-spacing: 0.5px;
-        }
-        .splash-sub {
-            margin-top: 4px;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-        .splash-bar {
-            width: 220px;
-            height: 4px;
-            background: rgba(148, 163, 184, 0.2);
-            border-radius: 999px;
-            overflow: hidden;
-            margin-top: 16px;
-        }
-        .splash-bar-fill {
-            height: 100%;
-            width: 45%;
-            background: linear-gradient(90deg, var(--accent-teal), var(--accent-cyan));
-            border-radius: 999px;
-            animation: splashLoad 1.4s ease-in-out infinite;
-        }
-        @keyframes splashLoad {
-            0% { transform: translateX(120%); }
-            100% { transform: translateX(-220%); }
-        }
-
         .box {
-            background: var(--bg-card);
+            background: #222733;
             padding: 20px;
             border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            box-shadow: 0px 6px 20px rgba(0,0,0,0.45);
             max-width: 980px;
             margin: auto;
-            border: 1px solid var(--border-subtle);
+            border: 1px solid #2f3646;
         }
-
-        .top-brand-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
-            border-bottom: 1px solid var(--border-subtle);
-            text-align: right;
-        }
-        .brand-identity {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .brand-identity img {
-            width: 46px;
-            height: 46px;
-            object-fit: cover;
-            border-radius: 10px;
-            border: 1px solid var(--accent-cyan);
-        }
-        .brand-name {
-            font-size: 16px;
-            font-weight: bold;
-            color: var(--accent-cyan);
-            margin: 0;
-        }
-        .brand-tag {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        /* شريط سياسة الدخول */
-        .access-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            background: #101929;
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
-            text-align: right;
-        }
-        .access-badge {
-            font-size: 12px;
-            font-weight: bold;
-            padding: 4px 10px;
-            border-radius: 999px;
-        }
-        .role-viewer {
-            background: rgba(13, 148, 136, 0.18);
-            color: #5eead4;
-            border: 1px solid rgba(94, 234, 212, 0.35);
-        }
-        .role-admin {
-            background: rgba(56, 189, 248, 0.18);
-            color: #7dd3fc;
-            border: 1px solid rgba(125, 211, 252, 0.45);
-        }
-        .admin-login-inline {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .admin-only { display: none !important; }
-        body.is-admin .admin-only { display: initial !important; }
-        body.is-admin .admin-only-flex { display: flex !important; }
-        .admin-only-flex { display: none !important; }
-        body.is-admin .admin-only-block { display: block !important; }
-        .admin-only-block { display: none !important; }
-
-        .scanner-section {
-            background: #101929;
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 14px;
-            margin-bottom: 14px;
-            text-align: right;
-        }
-
+        h2 { margin-top: 0; color: #4fc3f7; }
         .inputs-container {
             display: flex;
             justify-content: space-around;
             gap: 12px;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
         }
         .input-group {
-            background: var(--bg-soft);
+            background: #2b3140;
             padding: 12px;
             border-radius: 10px;
             flex: 1;
             min-width: 220px;
-            border: 1px solid var(--border-subtle);
-            text-align: center;
+            border: 1px solid #394154;
         }
-        input[type="file"], input[type="text"], input[type="number"], input[type="password"] {
-            color: var(--text-main);
-            background: #0d1422;
+        input[type="file"], input[type="text"], input[type="number"], select {
+            margin-top: 8px;
+            color: #e2e8f0;
+            background: #181c24;
             border: 1px solid #475569;
             border-radius: 6px;
             padding: 6px 10px;
             max-width: 100%;
+            box-sizing: border-box;
         }
-        input[type="file"] { margin-top: 8px; }
-
         .btn-main {
-            background-color: var(--accent-teal);
+            background-color: #2e9e5b;
             color: white;
             border: none;
-            padding: 10px 18px;
-            font-size: 13px;
+            padding: 11px 22px;
+            font-size: 14px;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
-            margin: 3px;
+            margin: 4px;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
         }
-        .btn-main:hover { filter: brightness(1.1); }
+        .btn-main:hover { background-color: #25854b; }
+        .btn-main:active { transform: scale(0.95); }
+        .btn-send-confirmed {
+            background: linear-gradient(135deg, #0284c7, #0ea5e9);
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 4px;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+        }
+        .btn-send-confirmed:hover { opacity: 0.92; }
+        .btn-send-confirmed:active { transform: scale(0.95); }
+        .btn-send-confirmed:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn-secondary {
             background-color: #0284c7;
             color: white;
             border: none;
-            padding: 9px 14px;
-            font-size: 12px;
+            padding: 10px 16px;
+            font-size: 13px;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
-            margin: 3px;
+            margin: 4px;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
         }
-        .btn-secondary:hover { filter: brightness(1.1); }
+        .btn-secondary:hover { background-color: #0369a1; }
+        .btn-secondary:active { transform: scale(0.95); }
         .btn-edit {
             background-color: #d97706;
             color: white;
             border: none;
-            padding: 5px 10px;
+            padding: 6px 12px;
             font-size: 12px;
             border-radius: 6px;
             cursor: pointer;
         }
+        .btn-edit:hover { background-color: #b45309; }
         .btn-danger {
             background-color: #dc2626;
             color: white;
@@ -261,19 +110,7 @@
             font-size: 12px;
             border-radius: 6px;
             cursor: pointer;
-            margin: 3px;
         }
-        .btn-send-confirmed {
-            background: linear-gradient(135deg, #0d9488, #0284c7);
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            font-size: 13px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
         .toolbar-row {
             display: flex;
             flex-wrap: wrap;
@@ -281,23 +118,54 @@
             align-items: center;
             gap: 8px;
         }
-
-        .player-scan-results {
-            display: none;
-            margin-top: 12px;
-            background: #0d1422;
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 10px;
+        .switch-wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1a1f29;
+            border: 1px solid #394154;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            color: #e2e8f0;
+            cursor: pointer;
+            user-select: none;
+            margin: 4px;
         }
-        .player-scan-results.active { display: block; }
+        .switch-input { display: none; }
+        .switch-slider {
+            position: relative;
+            width: 38px;
+            height: 20px;
+            background-color: #475569;
+            border-radius: 999px;
+            transition: background-color 0.2s ease;
+        }
+        .switch-slider::before {
+            content: "";
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            left: 3px;
+            top: 3px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            transition: transform 0.2s ease;
+        }
+        .switch-input:checked + .switch-slider { background-color: #0284c7; }
+        .switch-input:checked + .switch-slider::before { transform: translateX(18px); }
 
         .elastic-filter-box {
             margin-top: 14px;
-            background: #101929;
-            border: 1px solid var(--border-subtle);
-            border-radius: 14px;
+            background: #1a1f2b;
+            border: 1px solid #2e374a;
+            border-radius: 16px;
             padding: 12px 14px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .elastic-filter-box:focus-within {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
         }
         .filter-header {
             display: flex;
@@ -310,170 +178,114 @@
         .filter-title {
             font-size: 13px;
             font-weight: bold;
-            color: var(--accent-cyan);
+            color: #38bdf8;
             display: flex;
             align-items: center;
             gap: 6px;
         }
-        .summary-pill {
-            background: #162033;
-            border: 1px solid var(--border-subtle);
-            border-radius: 999px;
-            padding: 3px 12px;
-            font-size: 12px;
-            color: var(--text-main);
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
         }
         .elastic-chips-track {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
             justify-content: center;
+            align-items: center;
         }
         .elastic-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 14px;
+            padding: 7px 14px;
             border-radius: 999px;
-            background: var(--bg-soft);
-            border: 1px solid #3b4a63;
+            background: #252c3b;
+            border: 1px solid #3c465c;
             color: #cbd5e1;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
+            user-select: none;
+            transition:
+                transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 0.22s ease,
+                border-color 0.22s ease,
+                color 0.22s ease,
+                padding 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.25s ease;
         }
+        .elastic-pill:hover {
+            transform: translateY(-2px) scale(1.03);
+            border-color: #64748b;
+        }
+        .elastic-pill:active { transform: scale(0.9); }
         .elastic-pill.active {
-            background: linear-gradient(135deg, #0284c7, #0d9488);
-            border-color: var(--accent-cyan);
+            background: linear-gradient(135deg, #0284c7, #0ea5e9);
+            border-color: #7dd3fc;
             color: #ffffff;
+            padding: 7px 18px;
+            transform: scale(1.06);
+            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
+        }
+        .elastic-pill.all-pill.active {
+            background: linear-gradient(135deg, #0f766e, #14b8a6);
+            border-color: #5eead4;
+            box-shadow: 0 6px 16px rgba(20, 184, 166, 0.26);
         }
         .elastic-pill img {
             width: 20px;
             height: 20px;
             object-fit: contain;
             border-radius: 50%;
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(15, 23, 42, 0.55);
+            padding: 1px;
         }
         .filter-mini-btn {
-            background: var(--bg-soft);
-            color: var(--text-main);
-            border: 1px solid #3b4a63;
+            background: #252c3b;
+            color: #e2e8f0;
+            border: 1px solid #3f4b63;
             border-radius: 999px;
             padding: 4px 11px;
             font-size: 11px;
             font-weight: bold;
             cursor: pointer;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+        }
+        .filter-mini-btn:hover { background: #334155; }
+        .filter-mini-btn:active { transform: scale(0.92); }
+
+        @media (max-width: 640px) {
+            .elastic-chips-track {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                justify-content: flex-start;
+                padding-bottom: 6px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+            }
+            .elastic-pill { flex: 0 0 auto; }
         }
 
-        .status {
-            margin-top: 12px;
-            color: #fbbf24;
-            font-weight: bold;
-            font-size: 13px;
-            min-height: 22px;
-        }
-
-        .market-board {
-            margin-top: 16px;
-            background: #101929;
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 14px;
-            text-align: right;
-        }
-        .market-board-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-
-        .results-table-wrap {
-            background: #0d1422;
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            overflow-x: auto;
-        }
-        .results-table-wrap.hidden { display: none; }
-        .results-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-        .results-table th,
-        .results-table td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #1e293b;
-            text-align: right;
-        }
-        .results-table th {
-            background: #162238;
-            color: var(--accent-cyan);
-            font-weight: bold;
-        }
-        .price-pill {
-            display: inline-block;
-            background: rgba(13, 148, 136, 0.18);
-            color: #5eead4;
-            border: 1px solid rgba(94, 234, 212, 0.35);
-            padding: 2px 10px;
-            border-radius: 999px;
-            font-weight: bold;
-            direction: ltr;
-        }
-        .delta-up { color: #4ade80; font-weight: bold; direction: ltr; }
-        .delta-down { color: #f87171; font-weight: bold; direction: ltr; }
-        .delta-same { color: #94a3b8; direction: ltr; }
-
-        .items-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
-            justify-content: center;
-        }
-        .item-chip {
-            background: var(--bg-soft);
-            border: 1px solid #475569;
-            border-radius: 8px;
-            padding: 6px 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-        }
-        .item-chip img {
-            width: 26px;
-            height: 26px;
-            object-fit: contain;
-            border-radius: 4px;
-        }
-
-        .calib-panel, .confirm-panel {
+        .calib-panel {
             display: none;
-            margin-top: 14px;
-            background: #101929;
-            border: 1px solid var(--accent-cyan);
+            background: #1a1f29;
+            border: 1px solid #38bdf8;
             border-radius: 12px;
-            padding: 14px;
+            padding: 16px;
+            margin-top: 16px;
             text-align: right;
         }
-        .calib-panel.active, .confirm-panel.active { display: block; }
-        .calib-controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-            margin-top: 10px;
-        }
+        .calib-panel.active { display: block; }
         .canvas-wrapper {
+            position: relative;
+            display: inline-block;
             margin-top: 10px;
             border: 1px solid #475569;
             border-radius: 8px;
             overflow: hidden;
-            display: inline-block;
             max-width: 100%;
             touch-action: none;
         }
@@ -483,17 +295,104 @@
             height: auto;
             cursor: crosshair;
         }
+        .calib-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .badge-mode {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .mode-icon { background: #1d4ed8; color: #dbeafe; }
+        .mode-num { background: #b45309; color: #fef3c7; }
+        .mode-qty { background: #7e22ce; color: #f3e8ff; }
+        .items-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+        .items-list.hidden { display: none; }
+        .item-chip {
+            background: #2b3140;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .item-chip.filtered-highlight {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
+        .item-chip img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            border-radius: 4px;
+            background: #14171f;
+        }
+        .summary-bar {
+            display: none;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        .summary-bar.active { display: flex; }
+        .summary-pill {
+            background: #1a202c;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 5px 14px;
+            font-size: 12px;
+            color: #e2e8f0;
+        }
+        .summary-pill strong { color: #38bdf8; }
+
+        .confirm-panel, .db-panel {
+            display: none;
+            margin-top: 14px;
+            background: #171e2b;
+            border: 1px solid #0ea5e9;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: right;
+        }
+        .confirm-panel.active, .db-panel.active { display: block; }
+        .confirm-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #283449;
+        }
         .confirm-list {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
             gap: 8px;
-            margin: 10px 0;
+            margin-bottom: 12px;
         }
         .confirm-item-box {
-            background: #0d1422;
-            border: 1px solid var(--border-subtle);
+            background: #10151f;
+            border: 1px solid #2b374d;
             border-radius: 8px;
             padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
         .confirm-item-top {
             display: flex;
@@ -501,119 +400,273 @@
             justify-content: space-between;
             font-size: 13px;
             font-weight: bold;
-            color: var(--accent-cyan);
-            margin-bottom: 6px;
+            color: #38bdf8;
+        }
+        .confirm-inputs {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            direction: ltr;
+        }
+        .confirm-inputs label {
+            font-size: 11px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+        }
+        .confirm-inputs input {
+            margin-top: 0;
+            width: 100%;
+            padding: 5px 7px;
+            font-size: 12px;
         }
         .send-log {
             margin-top: 8px;
             font-size: 12px;
-            color: var(--accent-cyan);
+            color: #38bdf8;
             direction: ltr;
             text-align: left;
-            background: #090d16;
+            background: #0d1118;
             border-radius: 8px;
             padding: 8px 10px;
-            border: 1px solid var(--border-subtle);
+            border: 1px solid #232d3f;
             display: none;
             white-space: pre-wrap;
         }
+
+        .view-switches-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .results-table-wrap {
+            margin-top: 14px;
+            background: #171a21;
+            border: 1px solid #353c4d;
+            border-radius: 12px;
+            overflow-x: auto;
+            text-align: right;
+        }
+        .results-table-wrap.hidden { display: none; }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .results-table th,
+        .results-table td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #262c3a;
+            vertical-align: middle;
+        }
+        .results-table th {
+            background: #1e2430;
+            color: #38bdf8;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .results-table tr.changed-row {
+            background: rgba(245, 158, 11, 0.06);
+        }
+        .table-icon {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            border-radius: 5px;
+            border: 1px solid #38bdf8;
+            background: #1b202b;
+            vertical-align: middle;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+        .results-grid.hidden { display: none; }
+        .diff-card {
+            background: #171a21;
+            border: 1px solid #353c4d;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: right;
+            transition: border-color 0.2s ease, transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .diff-card:hover { transform: translateY(-3px); }
+        .diff-card.changed {
+            border-color: #f59e0b;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.12);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid #262c3a;
+            padding-bottom: 8px;
+        }
+        .item-title {
+            color: #38bdf8;
+            font-weight: bold;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-badge {
+            font-size: 11px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .badge-up { background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); }
+        .badge-down { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); }
+        .badge-same { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
+        .preview-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 8px;
+            background: #11141a;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #252b38;
+        }
+        .preview-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: #94a3b8;
+        }
+        .item-icon {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+            border: 1px solid #38bdf8;
+            border-radius: 6px;
+            background: #1b202b;
+        }
+        .diff-snippet {
+            max-width: 96px;
+            max-height: 42px;
+            object-fit: contain;
+            border: 1.5px solid #f59e0b;
+            border-radius: 4px;
+            background: #0d0f13;
+        }
+        .qty-snippet {
+            max-width: 96px;
+            max-height: 42px;
+            object-fit: contain;
+            border: 1.5px solid #c084fc;
+            border-radius: 4px;
+            background: #0d0f13;
+        }
+        .metric-row {
+            background: #1e2430;
+            border: 1px solid #2e3748;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            direction: ltr;
+        }
+        .metric-row.qty-metric {
+            background: #221d2e;
+            border-color: #4c356b;
+        }
+        .metric-label {
+            font-size: 12px;
+            color: #cbd5e1;
+            font-weight: bold;
+        }
+        .metric-values {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .old-val { color: #f87171; text-decoration: line-through; font-size: 12px; }
+        .arrow-sep { color: #64748b; font-size: 12px; }
+        .new-val { color: #4ade80; font-size: 15px; font-weight: bold; }
+        .new-val.down { color: #f87171; }
+        .new-val.neutral { color: #e2e8f0; }
+        .delta-chip {
+            font-size: 11px;
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #12161f;
+            color: #38bdf8;
+        }
+        .delta-chip.up { color: #4ade80; }
+        .delta-chip.down { color: #f87171; }
+        .raw-debug {
+            font-size: 11px;
+            color: #94a3b8;
+            direction: ltr;
+            text-align: left;
+            padding-top: 4px;
+            border-top: 1px dashed #262c3a;
+        }
+        .status { margin-top: 14px; color: #fbbf24; font-weight: bold; min-height: 22px; }
     </style>
 </head>
 <body>
 
-    <!-- 1) شاشة افتتاحية تحت شعار الشركة الأم -->
-    <div id="splashScreen" onclick="dismissSplash()">
-        <div class="splash-logo-frame">
-            <img data-brand-logo alt="NOVA TECHNOLUTION - Hosni Hicham">
-        </div>
-        <div class="splash-title">NOVA TECHNOLUTION</div>
-        <div class="splash-sub">Hosni Hicham — متابعة أسعار السوق</div>
-        <div class="splash-bar"><div class="splash-bar-fill"></div></div>
-    </div>
-
     <div class="box">
-        <div class="top-brand-bar">
-            <div class="brand-identity">
-                <img data-brand-logo alt="شعار الشركة الأم">
-                <div>
-                    <h2 class="brand-name">سوق الأسعار الحالي</h2>
-                    <div class="brand-tag">NOVA TECHNOLUTION · Hosni Hicham</div>
-                </div>
-            </div>
-            <button type="button" class="btn-secondary" onclick="fetchSavedMarketItems()">تحديث الأسعار الآن</button>
-        </div>
+        <h2>بحث بصمة الأيقونة المقاوم للقص وتغير الطول</h2>
+        <p style="color: #9ca3af; font-size: 13px;">
+            تُحمَّل الأيقونات والإحداثيات وصورة المعايرة تلقائياً لأي مستخدم يفتح الصفحة؛ ارفع الصورة واقرأ ثم أكد وأرسل مباشرة.
+        </p>
 
-        <!-- 2) سياسة الدخول: اللاعب يقرأ ويقارن + الإدارة تدير القالب وتنشر -->
-        <div class="access-bar">
-            <div>
-                <span id="roleBadge" class="access-badge role-viewer">وضع اللاعب (قراءة ومقارنة + مشاهدة السوق)</span>
+        <div class="inputs-container">
+            <div class="input-group">
+                <label><strong>1. صورة السوق السابقة (اختياري للمقارنة):</strong></label><br>
+                <input type="file" id="imgInput1" accept="image/*">
             </div>
-            <div id="viewerLoginForm" class="admin-login-inline">
-                <input type="password" id="adminPassInput" placeholder="رمز دخول الإدارة" style="width:145px;">
-                <button type="button" class="btn-secondary" onclick="loginAsAdmin()">دخول الإدارة</button>
-            </div>
-            <div id="adminSessionBar" class="admin-only-flex" style="align-items:center; gap:8px;">
-                <button type="button" class="btn-danger" onclick="logoutAdmin()">خروج من الإدارة</button>
+            <div class="input-group">
+                <label><strong>2. صورة السوق الحالية:</strong></label><br>
+                <input type="file" id="imgInput2" accept="image/*">
             </div>
         </div>
 
-        <!-- مسح وقراءة ومقارنة الأرقام متاح للاعبين والمشرف -->
-        <div class="scanner-section">
-            <div style="margin-bottom:8px;">
-                <strong style="color:var(--accent-cyan);">مسح وقراءة ومقارنة الأرقام (للاعبين والإدارة)</strong>
-            </div>
-            <div class="inputs-container">
-                <div class="input-group">
-                    <label><strong>1. صورة السوق السابقة (اختياري للمقارنة):</strong></label><br>
-                    <input type="file" id="imgInput1" accept="image/*">
-                </div>
-                <div class="input-group">
-                    <label><strong>2. صورة السوق الحالية:</strong></label><br>
-                    <input type="file" id="imgInput2" accept="image/*">
-                </div>
-            </div>
-
-            <div class="toolbar-row">
-                <button type="button" id="btnReadNow" class="btn-main" onclick="readDirectNumbers(false)">قراءة أرقام العناصر فوراً</button>
-                <button type="button" id="btnCompareNow" class="btn-main" style="background-color:#0284c7;" onclick="readDirectNumbers(true)">مقارنة السابق مع الحالي (المتغير فقط)</button>
-            </div>
-
-            <!-- نتائج القراءة والمقارنة للاعب -->
-            <div id="playerScanResults" class="player-scan-results">
-                <div class="results-table-wrap">
-                    <table class="results-table">
-                        <thead>
-                            <tr>
-                                <th>العنصر</th>
-                                <th>السابق</th>
-                                <th>الحالي</th>
-                                <th>الفرق</th>
-                            </tr>
-                        </thead>
-                        <tbody id="playerScanTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
+        <div class="toolbar-row">
+            <button id="btnReadNow" class="btn-main" onclick="readDirectNumbers(false)">قراءة أرقام العناصر فوراً</button>
+            <button id="btnCompareNow" class="btn-main" style="background-color:#0f766e;" onclick="readDirectNumbers(true)">مقارنة السابق مع الحالي (المتغير فقط)</button>
+            <button class="btn-secondary" onclick="openNewCalibrator()">تحديد / إضافة عنصر</button>
+            <button class="btn-secondary" style="background-color:#0e7490;" onclick="syncTemplateToCloud(true)">مزامنة القالب للجميع</button>
+            <button class="btn-secondary" style="background-color:#4338ca;" onclick="fetchSavedMarketItems()">جلب المسجل من الجدول</button>
+            <label class="switch-wrapper" title="إظهار أو إخفاء قائمة الأيقونات المحفوظة">
+                <input type="checkbox" id="toggleIconsSwitch" class="switch-input" onchange="toggleItemsBarSwitch(this.checked)">
+                <span class="switch-slider"></span>
+                <span id="switchLabelText">قائمة الأيقونات</span>
+            </label>
+            <button class="btn-danger" onclick="resetSavedItems()">حذف الكل</button>
         </div>
 
-        <!-- أدوات القالب والتعديل تظهر في وضع الإدارة فقط -->
-        <div class="admin-only-block">
-            <div class="toolbar-row" style="margin-bottom:8px;">
-                <button type="button" class="btn-secondary" onclick="openNewCalibrator()">تحديد / إضافة عنصر</button>
-                <button type="button" class="btn-secondary" onclick="syncTemplateToCloud(true)">مزامنة القالب للجميع</button>
-                <button type="button" class="btn-danger" onclick="resetSavedItems()">حذف القالب</button>
-            </div>
-            <div id="configuredItemsBar" class="items-list"></div>
-        </div>
-
-        <!-- الفلترة متاحة للجميع -->
         <div class="elastic-filter-box">
             <div class="filter-header">
                 <div class="filter-title">
-                    <span>فلترة المواد</span>
-                    <span id="filterCounterBadge" class="summary-pill">الكل</span>
+                    <span>فلترة البحث المطاطية</span>
+                    <span id="filterCounterBadge" class="summary-pill" style="padding:2px 10px; margin:0;">الكل</span>
                 </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <div class="filter-actions">
                     <button type="button" class="filter-mini-btn" onclick="selectAllFilter()">تحديد الكل</button>
                     <button type="button" class="filter-mini-btn" onclick="clearFilterSelection()">إلغاء الفلتر</button>
                 </div>
@@ -623,84 +676,1388 @@
 
         <div id="statusText" class="status"></div>
 
-        <!-- لوحة تأكيد القراءات وإرسالها إلى الجدول العام (للإدارة فقط) -->
-        <div id="confirmPanel" class="confirm-panel admin-only-block">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <strong style="color:var(--accent-cyan);">تأكيد الأسعار الممسوحة قبل تحديث جدول السوق العام</strong>
-                <button type="button" id="btnConfirmSend" class="btn-send-confirmed" onclick="confirmAndSendToTable()">
-                    تأكيد وإرسال إلى الجدول
-                </button>
+        <div id="configuredItemsBar" class="items-list"></div>
+
+        <div id="confirmPanel" class="confirm-panel">
+            <div class="confirm-header">
+                <div>
+                    <strong style="color:#38bdf8;">مراجعة وتأكيد البيانات الممسوحة قبل الإرسال</strong>
+                    <span style="font-size:12px; color:#94a3b8; margin-right:6px;">(العناصر غير المقروءة تبدأ بعلامة صح ملغاة ولا تُرسل إلا بعد إدخال سعر وتفعيل الصح)</span>
+                </div>
+                <div>
+                    <button type="button" id="btnConfirmSend" class="btn-send-confirmed" onclick="confirmAndSendToTable()">
+                        تأكيد وإرسال إلى الجدول
+                    </button>
+                </div>
             </div>
             <div id="confirmItemsList" class="confirm-list"></div>
             <div id="sendLogBox" class="send-log"></div>
         </div>
 
-        <!-- لوحة معايرة العناصر (للإدارة فقط) -->
-        <div id="calibPanel" class="calib-panel admin-only-block">
-            <h3 id="calibTitle" style="margin-top:0; color:var(--accent-cyan);">تحديد الأيقونة ومستطيل السعر</h3>
+        <div id="dbPanel" class="db-panel">
+            <div class="confirm-header">
+                <strong style="color:#a5b4fc;">المواد المسجلة حالياً في جدول الأسعار</strong>
+                <button type="button" class="btn-danger" onclick="document.getElementById('dbPanel').classList.remove('active')">إغلاق</button>
+            </div>
+            <div class="results-table-wrap" style="margin-top:0;">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>السعر</th>
+                            <th>الكمية</th>
+                            <th>آخر تحديث</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dbTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="calibPanel" class="calib-panel">
+            <h3 id="calibTitle" style="margin-top:0; color:#38bdf8;">تحديد الأيقونة ومستطيل السعر ومستطيل الكمية</h3>
+            <p style="font-size:12px; color:#cbd5e1; margin:4px 0;">
+                1) <strong>أيقونة العنصر</strong>: لتسجيل بصمة الأيقونة ومقاسها النسبي.<br>
+                2) <strong>مستطيل السعر</strong>: يُحفظ موقعه وحجمه نسبةً إلى الأيقونة نفسها (يعمل مع أي طول صورة).<br>
+                3) <strong>مستطيل الكمية</strong>: يُحفظ موقعه وحجمه نسبةً إلى الأيقونة نفسها.
+            </p>
+
             <div class="calib-controls">
                 <input type="file" id="calibImgInput" accept="image/*">
-                <button type="button" class="btn-secondary" onclick="setDrawMode('icon')">1. أيقونة العنصر</button>
-                <button type="button" class="btn-secondary" onclick="setDrawMode('num')">2. مستطيل السعر</button>
-                <span id="drawModeBadge" class="summary-pill">الوضع: أيقونة العنصر</span>
+                <button class="btn-secondary" onclick="setDrawMode('icon')">1. أيقونة العنصر</button>
+                <button class="btn-secondary" onclick="setDrawMode('num')">2. مستطيل السعر</button>
+                <button class="btn-secondary" style="background-color:#7e22ce;" onclick="setDrawMode('qty')">3. مستطيل الكمية</button>
+                <span id="drawModeBadge" class="badge-mode mode-icon">الوضع: أيقونة العنصر</span>
             </div>
+
             <div class="calib-controls">
-                <input type="text" id="newItemName" placeholder="اسم العنصر">
+                <input type="text" id="newItemName" placeholder="اسم العنصر (مثال: فلاذ / صندوق رمادي)">
                 <label style="font-size:12px;">
-                    نطاق البحث (px):
+                    نطاق البحث المبدئي (px):
                     <input type="number" id="searchRadius" value="220" min="10" max="700" style="width:75px;">
                 </label>
-                <button type="button" id="saveCalibBtn" class="btn-main" onclick="saveCalibratedItem()">حفظ العنصر</button>
-                <button type="button" class="btn-danger" onclick="cancelCalibrator()">إلغاء</button>
+                <button id="saveCalibBtn" class="btn-main" onclick="saveCalibratedItem()">حفظ العنصر</button>
+                <button class="btn-danger" onclick="cancelCalibrator()">إلغاء</button>
             </div>
+
             <div class="canvas-wrapper">
                 <canvas id="calibCanvas"></canvas>
             </div>
         </div>
 
-        <!-- 3) جدول السوق الحالي للجميع (بدون عمود الكمية) -->
-        <div class="market-board">
-            <div class="market-board-header">
-                <strong style="color:var(--accent-cyan);">أسعار السوق الحالية</strong>
-                <span id="marketCountPill" class="summary-pill">0 مادة</span>
-            </div>
-            <div class="results-table-wrap">
-                <table class="results-table">
-                    <thead>
-                        <tr>
-                            <th>المادة</th>
-                            <th>السعر</th>
-                            <th>آخر تحديث</th>
-                        </tr>
-                    </thead>
-                    <tbody id="marketTableBody">
-                        <tr><td colspan="3" style="text-align:center; color:#94a3b8;">جاري تحميل أسعار السوق...</td></tr>
-                    </tbody>
-                </table>
-            </div>
+        <div id="summaryBar" class="summary-bar"></div>
+
+        <div id="viewSwitchesBar" class="view-switches-bar" style="display:none;">
+            <label class="switch-wrapper" title="إظهار أو إخفاء عرض الجدول">
+                <input type="checkbox" id="toggleTableSwitch" class="switch-input" onchange="toggleTableSwitch(this.checked)">
+                <span class="switch-slider"></span>
+                <span id="tableSwitchLabel">الجدول</span>
+            </label>
+            <label class="switch-wrapper" title="إظهار أو إخفاء عرض البطاقات">
+                <input type="checkbox" id="toggleCardsSwitch" class="switch-input" onchange="toggleCardsSwitch(this.checked)">
+                <span class="switch-slider"></span>
+                <span id="cardsSwitchLabel">البطاقات</span>
+            </label>
         </div>
+
+        <div id="resultsTableWrap" class="results-table-wrap hidden">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>العنصر</th>
+                        <th>الحالة</th>
+                        <th>السعر</th>
+                        <th>الكمية</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="resultsContainer" class="results-grid"></div>
     </div>
 
-    <script src="app.js"></script>
     <script>
-        (function guardSplashScreen() {
-            function closeSplash() {
-                const splash = document.getElementById('splashScreen');
-                if (!splash) return;
-                splash.classList.add('hidden');
-                splash.style.opacity = '0';
-                splash.style.visibility = 'hidden';
-                splash.style.pointerEvents = 'none';
-                setTimeout(() => { splash.style.display = 'none'; }, 350);
+        const STORAGE_KEY = 'market_xy_plus_items_v1';
+        const CALIB_IMG_KEY = 'market_calib_image_v1';
+        const SHOW_ITEMS_KEY = 'market_show_items_bar_v1';
+        const SHOW_TABLE_KEY = 'market_show_results_table_v1';
+        const SHOW_CARDS_KEY = 'market_show_results_cards_v1';
+
+        const API_BASE = 'https://war-era-bot-qwbh.onrender.com';
+        const FN_NAME = 'func';
+
+        let image1 = null;
+        let image2 = null;
+        let calibImg = null;
+        let sharedCalibBase64 = loadCalibImagePref();
+        let drawMode = 'icon';
+        let isDragging = false;
+        let startPt = null;
+        let tempIconRect = null;
+        let tempNumRect = null;
+        let tempQtyRect = null;
+        let tempIconBase64 = null;
+        let editingIndex = null;
+
+        let trackedItems = loadTrackedItems();
+        let selectedFilterIds = new Set();
+        let scannedDraftItems = [];
+
+        function loadCalibImagePref() {
+            try {
+                return localStorage.getItem(CALIB_IMG_KEY) || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveCalibImagePref(b64) {
+            sharedCalibBase64 = b64 || null;
+            try {
+                if (sharedCalibBase64) {
+                    localStorage.setItem(CALIB_IMG_KEY, sharedCalibBase64);
+                } else {
+                    localStorage.removeItem(CALIB_IMG_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function getActiveItemsForSearch() {
+            if (!selectedFilterIds || selectedFilterIds.size === 0) {
+                return trackedItems;
+            }
+            return trackedItems.filter((item) => selectedFilterIds.has(item.id));
+        }
+
+        function syncFilterUI() {
+            const track = document.getElementById('elasticFilterChips');
+            const badge = document.getElementById('filterCounterBadge');
+            const readBtn = document.getElementById('btnReadNow');
+            const compareBtn = document.getElementById('btnCompareNow');
+
+            if (!track) return;
+            track.innerHTML = '';
+
+            const validIds = new Set(trackedItems.map((i) => i.id));
+            selectedFilterIds.forEach((id) => {
+                if (!validIds.has(id)) selectedFilterIds.delete(id);
+            });
+
+            const isAllMode = selectedFilterIds.size === 0;
+
+            const allPill = document.createElement('button');
+            allPill.type = 'button';
+            allPill.className = `elastic-pill all-pill${isAllMode ? ' active' : ''}`;
+            allPill.innerHTML = `<span>الكل (${trackedItems.length})</span>`;
+            allPill.onclick = () => clearFilterSelection();
+            track.appendChild(allPill);
+
+            trackedItems.forEach((item) => {
+                const isSelected = selectedFilterIds.has(item.id);
+                const pill = document.createElement('button');
+                pill.type = 'button';
+                pill.className = `elastic-pill${isSelected ? ' active' : ''}`;
+                pill.innerHTML = `
+                    ${item.iconBase64 ? `<img src="${item.iconBase64}" alt="">` : ''}
+                    <span>${item.name}</span>
+                `;
+                pill.onclick = () => toggleFilterItem(item.id);
+                track.appendChild(pill);
+            });
+
+            if (isAllMode) {
+                badge.innerText = `الكل (${trackedItems.length})`;
+                if (readBtn) readBtn.innerText = 'قراءة أرقام العناصر فوراً';
+                if (compareBtn) compareBtn.innerText = 'مقارنة السابق مع الحالي (المتغير فقط)';
+            } else {
+                const count = selectedFilterIds.size;
+                badge.innerText = `مفلتر: ${count} من ${trackedItems.length}`;
+                if (readBtn) readBtn.innerText = `قراءة المحدد (${count})`;
+                if (compareBtn) compareBtn.innerText = `مقارنة المحدد (${count})`;
+            }
+        }
+
+        function toggleFilterItem(itemId) {
+            if (selectedFilterIds.has(itemId)) {
+                selectedFilterIds.delete(itemId);
+            } else {
+                selectedFilterIds.add(itemId);
+            }
+            syncFilterUI();
+            renderItemsBar();
+        }
+
+        function selectAllFilter() {
+            selectedFilterIds = new Set(trackedItems.map((i) => i.id));
+            syncFilterUI();
+            renderItemsBar();
+        }
+
+        function clearFilterSelection() {
+            selectedFilterIds.clear();
+            syncFilterUI();
+            renderItemsBar();
+        }
+
+        function loadShowItemsPref() {
+            try {
+                const v = localStorage.getItem(SHOW_ITEMS_KEY);
+                return v === null ? true : v === 'true';
+            } catch (e) {
+                return true;
+            }
+        }
+
+        function toggleItemsBarSwitch(isChecked) {
+            const bar = document.getElementById('configuredItemsBar');
+            const label = document.getElementById('switchLabelText');
+            try {
+                localStorage.setItem(SHOW_ITEMS_KEY, String(isChecked));
+            } catch (e) {}
+            if (isChecked) {
+                bar.classList.remove('hidden');
+                label.innerText = `قائمة الأيقونات (${trackedItems.length})`;
+            } else {
+                bar.classList.add('hidden');
+                label.innerText = `قائمة الأيقونات (${trackedItems.length}) · مخفية`;
+            }
+        }
+
+        function syncSwitchState() {
+            const sw = document.getElementById('toggleIconsSwitch');
+            const isChecked = loadShowItemsPref();
+            sw.checked = isChecked;
+            toggleItemsBarSwitch(isChecked);
+        }
+
+        function loadBoolPref(key, defaultVal) {
+            try {
+                const v = localStorage.getItem(key);
+                return v === null ? defaultVal : v === 'true';
+            } catch (e) {
+                return defaultVal;
+            }
+        }
+
+        function toggleTableSwitch(isChecked) {
+            const wrap = document.getElementById('resultsTableWrap');
+            const label = document.getElementById('tableSwitchLabel');
+            try {
+                localStorage.setItem(SHOW_TABLE_KEY, String(isChecked));
+            } catch (e) {}
+            if (isChecked) {
+                wrap.classList.remove('hidden');
+                if (label) label.innerText = 'الجدول';
+            } else {
+                wrap.classList.add('hidden');
+                if (label) label.innerText = 'الجدول · مخفي';
+            }
+        }
+
+        function toggleCardsSwitch(isChecked) {
+            const grid = document.getElementById('resultsContainer');
+            const label = document.getElementById('cardsSwitchLabel');
+            try {
+                localStorage.setItem(SHOW_CARDS_KEY, String(isChecked));
+            } catch (e) {}
+            if (isChecked) {
+                grid.classList.remove('hidden');
+                if (label) label.innerText = 'البطاقات';
+            } else {
+                grid.classList.add('hidden');
+                if (label) label.innerText = 'البطاقات · مخفية';
+            }
+        }
+
+        function syncViewSwitchesState() {
+            const tSw = document.getElementById('toggleTableSwitch');
+            const cSw = document.getElementById('toggleCardsSwitch');
+            const showTable = loadBoolPref(SHOW_TABLE_KEY, true);
+            const showCards = loadBoolPref(SHOW_CARDS_KEY, true);
+            if (tSw) tSw.checked = showTable;
+            if (cSw) cSw.checked = showCards;
+            toggleTableSwitch(showTable);
+            toggleCardsSwitch(showCards);
+        }
+
+        function loadTrackedItems() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            return [];
+        }
+
+        function saveTrackedItems(shouldSyncCloud = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(trackedItems));
+            } catch (e) {}
+            syncFilterUI();
+            renderItemsBar();
+            if (shouldSyncCloud) {
+                syncTemplateToCloud(false);
+            }
+        }
+
+        async function loadSharedTemplateOnBoot() {
+            const status = document.getElementById('statusText');
+            try {
+                const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}?action=get_template`);
+                const data = await res.json();
+                const tpl = data?.result?.template;
+
+                if (res.ok && data.ok !== false && tpl) {
+                    if (Array.isArray(tpl.items) && tpl.items.length > 0) {
+                        trackedItems = tpl.items;
+                        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trackedItems)); } catch (e) {}
+                        syncFilterUI();
+                        renderItemsBar();
+                    }
+                    if (tpl.calib_image) {
+                        saveCalibImagePref(tpl.calib_image);
+                    }
+                    if (trackedItems.length > 0 && status) {
+                        status.innerText = `تم تحميل (${trackedItems.length}) عنصر جاهز (أيقونات + إحداثيات) تلقائياً. ارفع صورة السوق واقرأ مباشرة.`;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function syncTemplateToCloud(showMessage = true) {
+            const status = document.getElementById('statusText');
+            try {
+                const payload = {
+                    action: 'save_template',
+                    items: trackedItems
+                };
+                if (sharedCalibBase64) {
+                    payload.calib_image = sharedCalibBase64;
+                }
+
+                const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (showMessage && status) {
+                    status.innerText = res.ok && data.ok !== false
+                        ? `تمت مزامنة (${trackedItems.length}) عنصر وإحداثياتها لجميع المستخدمين.`
+                        : `تعذر مزامنة القالب: ${data.error || 'خطأ'}`;
+                }
+            } catch (e) {
+                if (showMessage && status) {
+                    status.innerText = `تعذر الاتصال أثناء مزامنة القالب: ${e.message}`;
+                }
+            }
+        }
+
+        async function resetSavedItems() {
+            localStorage.removeItem(STORAGE_KEY);
+            saveCalibImagePref(null);
+            trackedItems = [];
+            selectedFilterIds.clear();
+            editingIndex = null;
+            syncFilterUI();
+            renderItemsBar();
+            await syncTemplateToCloud(false);
+            document.getElementById('statusText').innerText = "تم مسح جميع العناصر المحددة محلياً ومزامنة المسح.";
+        }
+
+        function renderItemsBar() {
+            const bar = document.getElementById('configuredItemsBar');
+            bar.innerHTML = '';
+            const itemsToShow = getActiveItemsForSearch();
+
+            if (trackedItems.length === 0) {
+                bar.innerHTML = `<span style="color:#94a3b8; font-size:12px;">لا توجد عناصر محددة بعد. اضغط "تحديد / إضافة عنصر" لتحديد الأيقونة والسعر والكمية.</span>`;
+            } else {
+                itemsToShow.forEach((item) => {
+                    const idx = trackedItems.findIndex((t) => t.id === item.id);
+                    const isFiltered = selectedFilterIds.has(item.id);
+                    const chip = document.createElement('div');
+                    chip.className = `item-chip${isFiltered ? ' filtered-highlight' : ''}`;
+                    chip.innerHTML = `
+                        ${item.iconBase64 ? `<img src="${item.iconBase64}" alt="">` : ''}
+                        <span><strong>${item.name}</strong> ${item.qtyOffset ? '(سعر + كمية)' : '(سعر فقط)'}</span>
+                        <button class="btn-edit" onclick="editItem(${idx})">تعديل</button>
+                        <button class="btn-danger" onclick="deleteItem(${idx})">حذف</button>
+                    `;
+                    bar.appendChild(chip);
+                });
+            }
+            const sw = document.getElementById('toggleIconsSwitch');
+            if (sw) toggleItemsBarSwitch(sw.checked);
+        }
+
+        function deleteItem(idx) {
+            const removed = trackedItems[idx];
+            if (removed) selectedFilterIds.delete(removed.id);
+            trackedItems.splice(idx, 1);
+            if (editingIndex === idx) {
+                editingIndex = null;
+                cancelCalibrator();
+            } else if (editingIndex !== null && editingIndex > idx) {
+                editingIndex--;
+            }
+            saveTrackedItems(true);
+        }
+
+        async function resolveCalibSourceImage() {
+            if (image2) return image2;
+            if (image1) return image1;
+            if (sharedCalibBase64) {
+                return await base64ToImage(sharedCalibBase64);
+            }
+            return null;
+        }
+
+        async function openNewCalibrator() {
+            editingIndex = null;
+            tempIconRect = null;
+            tempNumRect = null;
+            tempQtyRect = null;
+            tempIconBase64 = null;
+            document.getElementById('newItemName').value = '';
+            document.getElementById('searchRadius').value = 220;
+            document.getElementById('calibTitle').innerText = 'تحديد الأيقونة ومستطيل السعر ومستطيل الكمية';
+            document.getElementById('saveCalibBtn').innerText = 'حفظ العنصر';
+
+            const panel = document.getElementById('calibPanel');
+            panel.classList.add('active');
+            const sourceImg = await resolveCalibSourceImage();
+            if (sourceImg) loadCalibImageFromImg(sourceImg);
+        }
+
+        async function editItem(idx) {
+            const item = trackedItems[idx];
+            if (!item) return;
+
+            editingIndex = idx;
+            document.getElementById('newItemName').value = item.name || '';
+            document.getElementById('searchRadius').value = item.searchRadiusPx || 220;
+            document.getElementById('calibTitle').innerText = `تعديل العنصر: ${item.name} (اختر المربع المراد تعديله فقط)`;
+            document.getElementById('saveCalibBtn').innerText = 'حفظ التعديل';
+
+            tempIconRect = item.iconRect ? { ...item.iconRect } : null;
+            tempIconBase64 = item.iconBase64 || null;
+
+            const base = tempIconRect || { x: 0, y: 0, w: 0, h: 0 };
+            tempNumRect = item.priceOffset ? {
+                x: base.x + item.priceOffset.dx,
+                y: base.y + item.priceOffset.dy,
+                w: item.priceOffset.w,
+                h: item.priceOffset.h
+            } : null;
+
+            tempQtyRect = item.qtyOffset ? {
+                x: base.x + item.qtyOffset.dx,
+                y: base.y + item.qtyOffset.dy,
+                w: item.qtyOffset.w,
+                h: item.qtyOffset.h
+            } : null;
+
+            const panel = document.getElementById('calibPanel');
+            panel.classList.add('active');
+            const sourceImg = await resolveCalibSourceImage();
+            if (sourceImg) {
+                loadCalibImageFromImg(sourceImg);
+            } else {
+                redrawCalibCanvas();
+            }
+            document.getElementById('statusText').innerText = `وضع التعديل مفعّل للعنصر "${item.name}". اضغط على زر المربع الذي تريد تغييره فقط.`;
+        }
+
+        function cancelCalibrator() {
+            editingIndex = null;
+            tempIconRect = null;
+            tempNumRect = null;
+            tempQtyRect = null;
+            tempIconBase64 = null;
+            document.getElementById('calibTitle').innerText = 'تحديد الأيقونة ومستطيل السعر ومستطيل الكمية';
+            document.getElementById('saveCalibBtn').innerText = 'حفظ العنصر';
+            document.getElementById('calibPanel').classList.remove('active');
+        }
+
+        function setDrawMode(mode) {
+            drawMode = mode;
+            const badge = document.getElementById('drawModeBadge');
+            if (mode === 'icon') {
+                badge.className = 'badge-mode mode-icon';
+                badge.innerText = 'الوضع: أيقونة العنصر (نشط)';
+            } else if (mode === 'num') {
+                badge.className = 'badge-mode mode-num';
+                badge.innerText = 'الوضع: مستطيل السعر (نشط)';
+            } else {
+                badge.className = 'badge-mode mode-qty';
+                badge.innerText = 'الوضع: مستطيل الكمية (نشط)';
+            }
+        }
+
+        function imageToCompressedBase64(img, maxDim = 900, quality = 0.72) {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            return c.toDataURL('image/jpeg', quality);
+        }
+
+        function loadImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const rawDataUrl = e.target.result;
+                const img = new Image();
+                img.onload = function() {
+                    callback(img, rawDataUrl);
+                };
+                img.src = rawDataUrl;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadCalibImageFromImg(img) {
+            calibImg = img;
+            const canvas = document.getElementById('calibCanvas');
+            const maxW = Math.min(860, window.innerWidth - 80);
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            redrawCalibCanvas();
+        }
+
+        function drawRectOnCanvas(ctx, rect, color, label, isActive) {
+            if (!rect) return;
+            const x = rect.x * ctx.canvas.width;
+            const y = rect.y * ctx.canvas.height;
+            const w = rect.w * ctx.canvas.width;
+            const h = rect.h * ctx.canvas.height;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = isActive ? 3 : 1.5;
+            if (!isActive) ctx.setLineDash([4, 3]);
+            ctx.strokeRect(x, y, w, h);
+            if (label) {
+                ctx.fillStyle = color;
+                ctx.font = 'bold 11px Cairo, sans-serif';
+                ctx.fillText(label, x + 2, Math.max(12, y - 3));
+            }
+            ctx.restore();
+        }
+
+        function redrawCalibCanvas() {
+            const canvas = document.getElementById('calibCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!calibImg) return;
+
+            ctx.drawImage(calibImg, 0, 0, canvas.width, canvas.height);
+            drawRectOnCanvas(ctx, tempIconRect, '#38bdf8', 'أيقونة', drawMode === 'icon');
+            drawRectOnCanvas(ctx, tempNumRect, '#f59e0b', 'سعر', drawMode === 'num');
+            drawRectOnCanvas(ctx, tempQtyRect, '#c084fc', 'كمية', drawMode === 'qty');
+        }
+
+        function getCanvasRelativePos(e) {
+            const canvas = document.getElementById('calibCanvas');
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+            return { x, y };
+        }
+
+        const calibCanvas = document.getElementById('calibCanvas');
+        calibCanvas.addEventListener('pointerdown', (e) => {
+            if (!calibImg) return;
+            isDragging = true;
+            startPt = getCanvasRelativePos(e);
+        });
+
+        calibCanvas.addEventListener('pointermove', (e) => {
+            if (!isDragging || !startPt) return;
+            const cur = getCanvasRelativePos(e);
+            const r = {
+                x: Math.min(startPt.x, cur.x),
+                y: Math.min(startPt.y, cur.y),
+                w: Math.abs(cur.x - startPt.x),
+                h: Math.abs(cur.y - startPt.y)
+            };
+            if (drawMode === 'icon') tempIconRect = r;
+            else if (drawMode === 'num') tempNumRect = r;
+            else if (drawMode === 'qty') tempQtyRect = r;
+            redrawCalibCanvas();
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (!isDragging) return;
+            isDragging = false;
+            if (drawMode === 'icon' && tempIconRect && tempIconRect.w > 0.008 && tempIconRect.h > 0.008 && calibImg) {
+                const sx = Math.round(tempIconRect.x * calibImg.width);
+                const sy = Math.round(tempIconRect.y * calibImg.height);
+                const sw = Math.max(1, Math.round(tempIconRect.w * calibImg.width));
+                const sh = Math.max(1, Math.round(tempIconRect.h * calibImg.height));
+
+                const ic = document.createElement('canvas');
+                ic.width = sw;
+                ic.height = sh;
+                ic.getContext('2d').drawImage(calibImg, sx, sy, sw, sh, 0, 0, sw, sh);
+                tempIconBase64 = ic.toDataURL('image/png');
+            }
+        });
+
+        function saveCalibratedItem() {
+            const nameInput = document.getElementById('newItemName');
+            const name = nameInput.value.trim() || `عنصر #${trackedItems.length + 1}`;
+            const radius = parseInt(document.getElementById('searchRadius').value, 10) || 220;
+
+            const iconRect = (tempIconRect && tempIconRect.w > 0.004 && tempIconRect.h > 0.004)
+                ? { ...tempIconRect }
+                : null;
+
+            const numRect = (tempNumRect && tempNumRect.w > 0.004 && tempNumRect.h > 0.004)
+                ? { ...tempNumRect }
+                : iconRect
+                    ? {
+                        x: Math.max(0, iconRect.x),
+                        y: Math.min(0.95, iconRect.y + iconRect.h + 0.004),
+                        w: Math.min(1, iconRect.w),
+                        h: Math.min(0.08, iconRect.h * 0.45)
+                    }
+                    : null;
+
+            if (!numRect) {
+                alert('يرجى سحب مستطيل السعر أولاً.');
+                return;
             }
 
-            setTimeout(closeSplash, 1600);
-            if (document.readyState === 'complete') {
-                setTimeout(closeSplash, 500);
-            } else {
-                window.addEventListener('load', () => setTimeout(closeSplash, 500), { once: true });
+            const qtyRect = (tempQtyRect && tempQtyRect.w > 0.004 && tempQtyRect.h > 0.004)
+                ? { ...tempQtyRect }
+                : null;
+
+            const base = iconRect || { x: 0, y: 0, w: 0, h: 0 };
+            const priceOffset = {
+                dx: numRect.x - base.x,
+                dy: numRect.y - base.y,
+                w: numRect.w,
+                h: numRect.h
+            };
+            const qtyOffset = qtyRect ? {
+                dx: qtyRect.x - base.x,
+                dy: qtyRect.y - base.y,
+                w: qtyRect.w,
+                h: qtyRect.h
+            } : null;
+
+            const iconRelPrice = (iconRect && iconRect.w > 0 && iconRect.h > 0) ? {
+                rx: (numRect.x - iconRect.x) / iconRect.w,
+                ry: (numRect.y - iconRect.y) / iconRect.h,
+                rw: numRect.w / iconRect.w,
+                rh: numRect.h / iconRect.h
+            } : null;
+
+            const iconRelQty = (qtyRect && iconRect && iconRect.w > 0 && iconRect.h > 0) ? {
+                rx: (qtyRect.x - iconRect.x) / iconRect.w,
+                ry: (qtyRect.y - iconRect.y) / iconRect.h,
+                rw: qtyRect.w / iconRect.w,
+                rh: qtyRect.h / iconRect.h
+            } : null;
+
+            const existingId = (editingIndex !== null && trackedItems[editingIndex])
+                ? trackedItems[editingIndex].id
+                : 'item_' + Date.now();
+
+            const itemObj = {
+                id: existingId,
+                name,
+                iconBase64: tempIconBase64 || null,
+                iconRect,
+                priceOffset,
+                qtyOffset,
+                iconRelPrice,
+                iconRelQty,
+                searchRadiusPx: radius
+            };
+
+            if (calibImg) {
+                saveCalibImagePref(imageToCompressedBase64(calibImg));
             }
-        })();
+
+            if (editingIndex !== null && trackedItems[editingIndex]) {
+                trackedItems[editingIndex] = itemObj;
+                document.getElementById('statusText').innerText = `تم تحديث العنصر "${name}" ومزامنته للجميع.`;
+            } else {
+                trackedItems.push(itemObj);
+                document.getElementById('statusText').innerText = `تم حفظ العنصر "${name}" ومزامنته للجميع.`;
+            }
+
+            saveTrackedItems(true);
+            cancelCalibrator();
+        }
+
+        document.getElementById('imgInput1').addEventListener('change', (e) => {
+            if (e.target.files[0]) loadImage(e.target.files[0], (img) => image1 = img);
+        });
+
+        document.getElementById('imgInput2').addEventListener('change', (e) => {
+            if (e.target.files[0]) loadImage(e.target.files[0], (img) => {
+                image2 = img;
+                if (!sharedCalibBase64) {
+                    saveCalibImagePref(imageToCompressedBase64(img));
+                }
+                if (document.getElementById('calibPanel').classList.contains('active')) {
+                    loadCalibImageFromImg(img);
+                }
+            });
+        });
+
+        document.getElementById('calibImgInput').addEventListener('change', (e) => {
+            if (e.target.files[0]) loadImage(e.target.files[0], (img) => {
+                saveCalibImagePref(imageToCompressedBase64(img));
+                loadCalibImageFromImg(img);
+            });
+        });
+
+        function base64ToImage(b64) {
+            return new Promise((resolve) => {
+                if (!b64) return resolve(null);
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = b64;
+            });
+        }
+
+        function scanRegionForTemplate(gData, imgW, imgH, tData, tw, th, minX, maxX, minY, maxY, stepY, stepX, targetX, targetY, penaltyWeight) {
+            let bestX = targetX;
+            let bestY = targetY;
+            let bestScore = Infinity;
+            const sampleStep = Math.max(1, Math.floor(Math.min(tw, th) / 8));
+
+            for (let y = minY; y <= maxY; y += stepY) {
+                for (let x = minX; x <= maxX; x += stepX) {
+                    let diff = 0;
+                    let samples = 0;
+                    for (let py = 0; py < th; py += sampleStep) {
+                        for (let px = 0; px < tw; px += sampleStep) {
+                            const ti = (py * tw + px) * 4;
+                            const gi = ((y + py) * imgW + (x + px)) * 4;
+                            diff += Math.abs(tData[ti] - gData[gi]) +
+                                    Math.abs(tData[ti + 1] - gData[gi + 1]) +
+                                    Math.abs(tData[ti + 2] - gData[gi + 2]);
+                            samples++;
+                        }
+                    }
+                    const distPenalty = (Math.abs(x - targetX) + Math.abs(y - targetY)) * penaltyWeight;
+                    const score = (diff / (samples * 3)) + distPenalty;
+
+                    if (score < bestScore) {
+                        bestScore = score;
+                        bestX = x;
+                        bestY = y;
+                    }
+                }
+            }
+            return { x: bestX, y: bestY, score: bestScore };
+        }
+
+        function buildTemplateData(templateImg, tw, th) {
+            const tCanvas = document.createElement('canvas');
+            tCanvas.width = tw;
+            tCanvas.height = th;
+            const tCtx = tCanvas.getContext('2d');
+            tCtx.drawImage(templateImg, 0, 0, tw, th);
+            return tCtx.getImageData(0, 0, tw, th).data;
+        }
+
+        function findIconByXYAndSize(img, item, templateImg) {
+            if (!item.iconRect) return { x: 0, y: 0, w: 0, h: 0, found: false };
+
+            const targetX = Math.round(item.iconRect.x * img.width);
+            const targetY = Math.round(item.iconRect.y * img.height);
+            const baseW = Math.max(8, Math.round(item.iconRect.w * img.width));
+            const iconAspect = templateImg && templateImg.width > 0
+                ? (templateImg.height / templateImg.width)
+                : ((item.iconRect.h * img.height) / Math.max(1, baseW));
+            const baseH = Math.max(8, Math.round(baseW * iconAspect));
+
+            if (!templateImg) {
+                return { x: targetX, y: targetY, w: baseW, h: baseH, found: false };
+            }
+
+            const gCanvas = document.createElement('canvas');
+            gCanvas.width = img.width;
+            gCanvas.height = img.height;
+            const gCtx = gCanvas.getContext('2d');
+            gCtx.drawImage(img, 0, 0, img.width, img.height);
+            const gData = gCtx.getImageData(0, 0, img.width, img.height).data;
+
+            const radX = Math.min(180, item.searchRadiusPx || 220);
+            const radY = item.searchRadiusPx || 220;
+
+            let tData0 = buildTemplateData(templateImg, baseW, baseH);
+            let best = {
+                ...scanRegionForTemplate(
+                    gData, img.width, img.height, tData0, baseW, baseH,
+                    Math.max(0, targetX - radX),
+                    Math.min(img.width - baseW, targetX + radX),
+                    Math.max(0, targetY - radY),
+                    Math.min(img.height - baseH, targetY + radY),
+                    2, 2, targetX, targetY, 0.02
+                ),
+                w: baseW,
+                h: baseH
+            };
+
+            const scales = [0.75, 0.88, 1.0, 1.12, 1.25, 1.4];
+            for (const sc of scales) {
+                const tw = Math.max(10, Math.round(baseW * sc));
+                const th = Math.max(10, Math.round(tw * iconAspect));
+                if (tw >= img.width || th >= img.height) continue;
+
+                const tData = buildTemplateData(templateImg, tw, th);
+                const scan = scanRegionForTemplate(
+                    gData, img.width, img.height, tData, tw, th,
+                    0, Math.max(0, img.width - tw),
+                    0, Math.max(0, img.height - th),
+                    3, 3, targetX, targetY, 0.001
+                );
+                if (scan.score < best.score) {
+                    best = { x: scan.x, y: scan.y, score: scan.score, w: tw, h: th };
+                }
+            }
+
+            const tDataFine = buildTemplateData(templateImg, best.w, best.h);
+            const fine = scanRegionForTemplate(
+                gData, img.width, img.height, tDataFine, best.w, best.h,
+                Math.max(0, best.x - 10),
+                Math.min(img.width - best.w, best.x + 10),
+                Math.max(0, best.y - 10),
+                Math.min(img.height - best.h, best.y + 10),
+                1, 1, best.x, best.y, 0.005
+            );
+            if (fine.score <= best.score) {
+                best.x = fine.x;
+                best.y = fine.y;
+                best.score = fine.score;
+            }
+
+            return { x: best.x, y: best.y, w: best.w, h: best.h, found: best.score < 58 };
+        }
+
+        function cropByIconRelative(img, foundPos, item, type) {
+            const rel = type === 'price' ? item.iconRelPrice : item.iconRelQty;
+            const offset = type === 'price' ? item.priceOffset : item.qtyOffset;
+
+            let rx, ry, rw, rh;
+            if (rel) {
+                rx = rel.rx;
+                ry = rel.ry;
+                rw = rel.rw;
+                rh = rel.rh;
+            } else if (item.iconRect && item.iconRect.w > 0 && item.iconRect.h > 0) {
+                rx = offset.dx / item.iconRect.w;
+                ry = offset.dy / item.iconRect.h;
+                rw = offset.w / item.iconRect.w;
+                rh = offset.h / item.iconRect.h;
+            } else {
+                const x = Math.max(0, Math.round(foundPos.x + offset.dx * img.width));
+                const y = Math.max(0, Math.round(foundPos.y + offset.dy * img.height));
+                const w = Math.max(6, Math.min(img.width - x, Math.round(offset.w * img.width)));
+                const h = Math.max(6, Math.min(img.height - y, Math.round(offset.h * img.height)));
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                c.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h);
+                return c;
+            }
+
+            const padW = rw * 0.08;
+            const padH = rh * 0.08;
+            const adjX = rx - padW * 0.5;
+            const adjY = ry - padH * 0.35;
+            const adjW = rw + padW;
+            const adjH = rh + padH * 0.7;
+
+            const x = Math.max(0, Math.round(foundPos.x + adjX * foundPos.w));
+            const y = Math.max(0, Math.round(foundPos.y + adjY * foundPos.h));
+            const w = Math.max(8, Math.min(img.width - x, Math.round(adjW * foundPos.w)));
+            const h = Math.max(8, Math.min(img.height - y, Math.round(adjH * foundPos.h)));
+
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            c.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h);
+            return c;
+        }
+
+        function looksLikeDashNotOne(sourceCanvas) {
+            if (!sourceCanvas) return false;
+            const ratio = sourceCanvas.width / Math.max(1, sourceCanvas.height);
+            return ratio >= 1.65;
+        }
+
+        function parseSmartNumber(rawText, defaultIfEmpty = null, sourceCanvas = null, isQty = false) {
+            if (!rawText) return defaultIfEmpty;
+            const cleaned = rawText.replace(/,/g, '.').trim();
+            const match = cleaned.match(/(\d+(?:\.\d+)?)\s*([kK])?/);
+            if (!match) return defaultIfEmpty;
+
+            const baseVal = parseFloat(match[1]);
+            if (!Number.isFinite(baseVal)) return defaultIfEmpty;
+
+            const hasK = Boolean(match[2]);
+            if (isQty && !hasK && baseVal === 1 && looksLikeDashNotOne(sourceCanvas)) {
+                return 0;
+            }
+
+            return baseVal * (hasK ? 1000 : 1);
+        }
+
+        function parsePureNumber(rawText) {
+            return parseSmartNumber(rawText, null, null, false);
+        }
+
+        function parseQtyNumber(rawText, sourceCanvas = null) {
+            return parseSmartNumber(rawText, 0, sourceCanvas, true);
+        }
+
+        function prepareForOCR(sourceCanvas, scale = 5, borderPx = 24) {
+            const innerW = Math.max(1, sourceCanvas.width * scale);
+            const innerH = Math.max(1, sourceCanvas.height * scale);
+
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = innerW + borderPx * 2;
+            outCanvas.height = innerH + borderPx * 2;
+            const oCtx = outCanvas.getContext('2d');
+
+            oCtx.fillStyle = '#ffffff';
+            oCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = innerW;
+            tempCanvas.height = innerH;
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.imageSmoothingEnabled = true;
+            tCtx.imageSmoothingQuality = 'high';
+            tCtx.drawImage(sourceCanvas, 0, 0, innerW, innerH);
+
+            const imgData = tCtx.getImageData(0, 0, innerW, innerH);
+            const d = imgData.data;
+
+            for (let i = 0; i < d.length; i += 4) {
+                const maxChannel = Math.max(d[i], d[i + 1], d[i + 2]);
+                const inverted = 255 - maxChannel;
+                const contrasted = Math.min(255, Math.max(0, (inverted - 95) * 2.3 + 128));
+                d[i] = d[i + 1] = d[i + 2] = contrasted;
+            }
+
+            tCtx.putImageData(imgData, 0, 0);
+            oCtx.drawImage(tempCanvas, borderPx, borderPx);
+
+            return outCanvas.toDataURL('image/png');
+        }
+
+        function getDeltaInfo(oldVal, newVal) {
+            if (oldVal === null || newVal === null) return { text: null, dir: 'same' };
+            const diff = newVal - oldVal;
+            if (Math.abs(diff) <= 1e-9) return { text: '0', dir: 'same' };
+            const cleanDiff = Number.isInteger(diff) ? diff : Number(diff.toFixed(3));
+            return {
+                text: (diff > 0 ? '+' : '') + cleanDiff,
+                dir: diff > 0 ? 'up' : 'down'
+            };
+        }
+
+        function renderSummaryBar(total, changedTotal) {
+            const bar = document.getElementById('summaryBar');
+            const viewBar = document.getElementById('viewSwitchesBar');
+            if (total === 0) {
+                bar.classList.remove('active');
+                bar.innerHTML = '';
+                if (viewBar) viewBar.style.display = 'none';
+                return;
+            }
+            bar.classList.add('active');
+            bar.innerHTML = `
+                <div class="summary-pill">العناصر المعروضة: <strong>${total}</strong></div>
+                ${image1 ? `<div class="summary-pill">عناصر متغيرة: <strong>${changedTotal}</strong></div>` : ''}
+            `;
+            if (viewBar) viewBar.style.display = 'flex';
+        }
+
+        function renderConfirmPanel(draftItems) {
+            scannedDraftItems = draftItems;
+            const panel = document.getElementById('confirmPanel');
+            const list = document.getElementById('confirmItemsList');
+            const logBox = document.getElementById('sendLogBox');
+            if (!panel || !list) return;
+
+            if (!draftItems || draftItems.length === 0) {
+                panel.classList.remove('active');
+                list.innerHTML = '';
+                return;
+            }
+
+            panel.classList.add('active');
+            if (logBox) {
+                logBox.style.display = 'none';
+                logBox.textContent = '';
+            }
+
+            list.innerHTML = '';
+            draftItems.forEach((d, index) => {
+                const hasValidPrice = d.price !== null && d.price !== undefined && Number.isFinite(Number(d.price));
+                const box = document.createElement('div');
+                box.className = 'confirm-item-box';
+                box.innerHTML = `
+                    <div class="confirm-item-top">
+                        <span>${d.name} ${!hasValidPrice ? '<small style="color:#f87171;">(غير مقروء)</small>' : ''}</span>
+                        <label style="font-size:11px; color:#cbd5e1; cursor:pointer; display:flex; align-items:center; gap:4px; margin:0;">
+                            <input type="checkbox" class="confirm-check" data-idx="${index}" ${hasValidPrice ? 'checked' : ''} />
+                            إرسال
+                        </label>
+                    </div>
+                    <div class="confirm-inputs">
+                        <label>
+                            السعر:
+                            <input type="number" step="any" class="confirm-price" data-idx="${index}" value="${d.price ?? ''}" />
+                        </label>
+                        <label>
+                            الكمية:
+                            <input type="number" step="any" class="confirm-qty" data-idx="${index}" value="${d.qty ?? ''}" />
+                        </label>
+                    </div>
+                `;
+                list.appendChild(box);
+            });
+        }
+
+        async function confirmAndSendToTable() {
+            const sendBtn = document.getElementById('btnConfirmSend');
+            const logBox = document.getElementById('sendLogBox');
+            const status = document.getElementById('statusText');
+
+            const checks = Array.from(document.querySelectorAll('.confirm-check'));
+            const itemsToSend = [];
+
+            checks.forEach((chk) => {
+                if (!chk.checked) return;
+
+                const idx = Number(chk.dataset.idx);
+                const base = scannedDraftItems[idx];
+                if (!base) return;
+
+                const priceEl = document.querySelector(`.confirm-price[data-idx="${idx}"]`);
+                const qtyEl = document.querySelector(`.confirm-qty[data-idx="${idx}"]`);
+
+                const priceVal = priceEl && priceEl.value.trim() !== '' ? Number(priceEl.value.trim()) : null;
+                const qtyVal = qtyEl && qtyEl.value.trim() !== '' ? Number(qtyEl.value.trim()) : null;
+
+                if (priceVal === null || !Number.isFinite(priceVal)) {
+                    return;
+                }
+
+                itemsToSend.push({
+                    name: String(base.name || '').trim(),
+                    price: priceVal,
+                    qty: qtyVal !== null && Number.isFinite(qtyVal) ? qtyVal : null
+                });
+            });
+
+            if (itemsToSend.length === 0) {
+                status.innerText = 'لا توجد عناصر محددة بعلامة (✓) بسعر صالح للإرسال.';
+                return;
+            }
+
+            if (sendBtn) sendBtn.disabled = true;
+            status.innerText = `جاري تحديث/إنشاء (${itemsToSend.length}) عنصر حسب الاسم في الجدول...`;
+
+            try {
+                const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'upsert',
+                        items: itemsToSend
+                    })
+                });
+
+                const data = await res.json();
+                if (logBox) {
+                    logBox.style.display = 'block';
+                    logBox.textContent = JSON.stringify(data, null, 2);
+                }
+
+                if (res.ok && data.ok !== false) {
+                    status.innerText = `تم حفظ وتحديث (${itemsToSend.length}) عنصر حسب الاسم في الجدول بنجاح.`;
+                } else {
+                    status.innerText = `تعذر تحديث الجدول: ${data.error || 'خطأ غير معروف'}`;
+                }
+            } catch (err) {
+                if (logBox) {
+                    logBox.style.display = 'block';
+                    logBox.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+                }
+                status.innerText = 'خطأ في الاتصال بالسيرفر أثناء الإرسال.';
+            } finally {
+                if (sendBtn) sendBtn.disabled = false;
+            }
+        }
+
+        async function fetchSavedMarketItems() {
+            const status = document.getElementById('statusText');
+            const dbPanel = document.getElementById('dbPanel');
+            const dbBody = document.getElementById('dbTableBody');
+            status.innerText = 'جاري جلب المواد المسجلة من الجدول...';
+
+            try {
+                const res = await fetch(`${API_BASE}/run/${encodeURIComponent(FN_NAME)}?action=list`);
+                const data = await res.json();
+                const rows = Array.isArray(data?.result?.rows) ? data.result.rows : [];
+
+                if (!res.ok || data.ok === false) {
+                    status.innerText = `تعذر الجلب: ${data.error || 'خطأ غير معروف'}`;
+                    return;
+                }
+
+                dbBody.innerHTML = '';
+                if (rows.length === 0) {
+                    dbBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8;">لا توجد مواد مسجلة في الجدول بعد.</td></tr>`;
+                } else {
+                    rows.forEach((r) => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong>${r.name}</strong></td>
+                            <td style="direction:ltr; text-align:right; color:#4ade80;">${r.price ?? '—'}</td>
+                            <td style="direction:ltr; text-align:right; color:#c084fc;">${r.qty ?? '—'}</td>
+                            <td style="direction:ltr; text-align:right; color:#94a3b8; font-size:12px;">${r.updated_at ? new Date(r.updated_at).toLocaleString('ar-DZ') : '—'}</td>
+                        `;
+                        dbBody.appendChild(tr);
+                    });
+                }
+
+                dbPanel.classList.add('active');
+                status.innerText = `تم جلب (${rows.length}) مادة مسجلة من الجدول.`;
+            } catch (err) {
+                status.innerText = `خطأ أثناء الجلب: ${err.message}`;
+            }
+        }
+
+        async function readDirectNumbers(onlyChanged = false) {
+            const status = document.getElementById('statusText');
+            const container = document.getElementById('resultsContainer');
+            const tableBody = document.getElementById('resultsTableBody');
+            container.innerHTML = '';
+            if (tableBody) tableBody.innerHTML = '';
+            renderSummaryBar(0, 0);
+            renderConfirmPanel([]);
+
+            if (!image2) {
+                status.innerText = "يرجى اختيار صورة السوق الحالية أولاً!";
+                return;
+            }
+
+            if (onlyChanged && !image1) {
+                status.innerText = "للمقارنة، اختر صورة السوق السابقة أيضاً أو اضغط 'قراءة أرقام العناصر فوراً'.";
+                return;
+            }
+
+            const targetItems = getActiveItemsForSearch();
+
+            if (targetItems.length === 0) {
+                status.innerText = "لا توجد عناصر محددة بعد. أضف عناصر من زر 'تحديد / إضافة عنصر'.";
+                return;
+            }
+
+            const filterLabel = selectedFilterIds.size > 0 ? ' (مفلتر)' : '';
+            status.innerText = `جاري البحث عن بصمة الأيقونات وقراءة (${targetItems.length}) عنصر${filterLabel}...`;
+
+            const worker = await Tesseract.createWorker('eng');
+            await worker.setParameters({
+                tessedit_char_whitelist: '0123456789.kK',
+                tessedit_pageseg_mode: Tesseract.PSM.SINGLE_LINE
+            });
+
+            let renderedCount = 0;
+            let changedCount = 0;
+            const collectedDrafts = [];
+
+            for (const item of targetItems) {
+                const tplImg = await base64ToImage(item.iconBase64);
+
+                const found2 = findIconByXYAndSize(image2, item, tplImg);
+                const cropPrice2 = cropByIconRelative(image2, found2, item, 'price');
+                const resPrice2 = await worker.recognize(prepareForOCR(cropPrice2));
+                const rawPrice2 = resPrice2.data.text.trim();
+                const newPrice = parsePureNumber(rawPrice2);
+
+                let oldPrice = null;
+                let rawPrice1 = '';
+                let newQty = null;
+                let oldQty = null;
+                let rawQty2 = '';
+                let rawQty1 = '';
+                let cropQty2 = null;
+
+                if (item.qtyOffset) {
+                    cropQty2 = cropByIconRelative(image2, found2, item, 'qty');
+                    const resQty2 = await worker.recognize(prepareForOCR(cropQty2));
+                    rawQty2 = resQty2.data.text.trim();
+                    newQty = parseQtyNumber(rawQty2, cropQty2);
+                }
+
+                if (image1) {
+                    const found1 = findIconByXYAndSize(image1, item, tplImg);
+                    const cropPrice1 = cropByIconRelative(image1, found1, item, 'price');
+                    const resPrice1 = await worker.recognize(prepareForOCR(cropPrice1));
+                    rawPrice1 = resPrice1.data.text.trim();
+                    oldPrice = parsePureNumber(rawPrice1);
+
+                    if (item.qtyOffset) {
+                        const cropQty1 = cropByIconRelative(image1, found1, item, 'qty');
+                        const resQty1 = await worker.recognize(prepareForOCR(cropQty1));
+                        rawQty1 = resQty1.data.text.trim();
+                        oldQty = parseQtyNumber(rawQty1, cropQty1);
+                    }
+                }
+
+                const priceChanged = (oldPrice !== null && newPrice !== null)
+                    ? Math.abs(newPrice - oldPrice) > 1e-9
+                    : (newPrice !== null || oldPrice !== null);
+
+                const qtyChanged = item.qtyOffset
+                    ? ((oldQty !== null && newQty !== null)
+                        ? Math.abs(newQty - oldQty) > 1e-9
+                        : (newQty !== null || oldQty !== null))
+                    : false;
+
+                const isItemChanged = Boolean(image1 && (priceChanged || qtyChanged));
+                if (isItemChanged) changedCount++;
+
+                if (onlyChanged && image1 && !isItemChanged) {
+                    continue;
+                }
+
+                renderedCount++;
+                collectedDrafts.push({
+                    name: item.name,
+                    price: newPrice,
+                    qty: item.qtyOffset ? newQty : null
+                });
+
+                const pDelta = getDeltaInfo(oldPrice, newPrice);
+                const qDelta = item.qtyOffset ? getDeltaInfo(oldQty, newQty) : { text: null, dir: 'same' };
+
+                const cardDir = pDelta.dir !== 'same' ? pDelta.dir : qDelta.dir;
+                const badgeClass = cardDir === 'up' ? 'badge-up' : cardDir === 'down' ? 'badge-down' : 'badge-same';
+                const badgeText = !image1
+                    ? (found2.found ? 'مقروء ✓' : 'تقريبي')
+                    : isItemChanged
+                        ? (cardDir === 'up' ? '▲ ارتفاع' : cardDir === 'down' ? '▼ انخفاض' : 'متغير')
+                        : '— ثابت';
+
+                const newPriceClass = pDelta.dir === 'down' ? 'new-val down' : pDelta.dir === 'same' && image1 ? 'new-val neutral' : 'new-val';
+                const newQtyClass = qDelta.dir === 'down' ? 'new-val down' : qDelta.dir === 'same' && image1 ? 'new-val neutral' : 'new-val';
+
+                if (tableBody) {
+                    const tr = document.createElement('tr');
+                    if (isItemChanged) tr.className = 'changed-row';
+                    tr.innerHTML = `
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                ${item.iconBase64 ? `<img class="table-icon" src="${item.iconBase64}" alt="">` : ''}
+                                <strong>${item.name}</strong>
+                            </div>
+                        </td>
+                        <td><span class="status-badge ${badgeClass}">${badgeText}</span></td>
+                        <td style="direction:ltr; text-align:right;">
+                            ${image1 ? `<span class="old-val">${oldPrice !== null ? oldPrice : '?'}</span> ➔ ` : ''}
+                            <strong class="${newPriceClass}">${newPrice !== null ? newPrice : '?'}</strong>
+                            ${pDelta.text !== null && image1 ? `<span class="delta-chip ${pDelta.dir}">${pDelta.text}</span>` : ''}
+                        </td>
+                        <td style="direction:ltr; text-align:right;">
+                            ${item.qtyOffset
+                                ? `${image1 ? `<span class="old-val">${oldQty !== null ? oldQty : '?'}</span> ➔ ` : ''}<strong class="${newQtyClass}">${newQty !== null ? newQty : '?'}</strong>${qDelta.text !== null && image1 ? ` <span class="delta-chip ${qDelta.dir}">${qDelta.text}</span>` : ''}`
+                                : '—'}
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                }
+
+                const card = document.createElement('div');
+                card.className = `diff-card${isItemChanged ? ' changed' : ''}`;
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="item-title">${item.name} ${found2.found ? '✓' : ''}</div>
+                        <span class="status-badge ${badgeClass}">${badgeText}</span>
+                    </div>
+
+                    <div class="preview-row">
+                        ${item.iconBase64 ? `
+                            <div class="preview-slot">
+                                <img class="item-icon" src="${item.iconBase64}" title="الأيقونة">
+                                <span>أيقونة</span>
+                            </div>
+                        ` : ''}
+                        <div class="preview-slot">
+                            <img class="diff-snippet" src="${cropPrice2.toDataURL()}" title="السعر">
+                            <span>السعر</span>
+                        </div>
+                        ${cropQty2 ? `
+                            <div class="preview-slot">
+                                <img class="qty-snippet" src="${cropQty2.toDataURL()}" title="الكمية">
+                                <span>الكمية</span>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="metric-row">
+                        <span class="metric-label">السعر</span>
+                        <div class="metric-values">
+                            ${image1 ? `<span class="old-val">${oldPrice !== null ? oldPrice : '?'}</span><span class="arrow-sep">➔</span>` : ''}
+                            <span class="${newPriceClass}">${newPrice !== null ? newPrice : '?'}</span>
+                            ${pDelta.text !== null && image1 ? `<span class="delta-chip ${pDelta.dir}">${pDelta.text}</span>` : ''}
+                        </div>
+                    </div>
+
+                    ${item.qtyOffset ? `
+                        <div class="metric-row qty-metric">
+                            <span class="metric-label">الكمية</span>
+                            <div class="metric-values">
+                                ${image1 ? `<span class="old-val">${oldQty !== null ? oldQty : '?'}</span><span class="arrow-sep">➔</span>` : ''}
+                                <span class="${newQtyClass}">${newQty !== null ? newQty : '?'}</span>
+                                ${qDelta.text !== null && image1 ? `<span class="delta-chip ${qDelta.dir}">${qDelta.text}</span>` : ''}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div class="raw-debug">OCR سعر: ${image1 ? `${rawPrice1 || '-'} -> ` : ''}${rawPrice2 || '-'}${item.qtyOffset ? ` | كمية: ${image1 ? `${rawQty1 || '-'} -> ` : ''}${rawQty2 || '-'}` : ''}</div>
+                `;
+                container.appendChild(card);
+            }
+
+            await worker.terminate();
+            renderSummaryBar(renderedCount, changedCount);
+            syncViewSwitchesState();
+            renderConfirmPanel(collectedDrafts);
+
+            status.innerText = renderedCount > 0
+                ? `تمت قراءة (${renderedCount}) عنصر${filterLabel}. راجع القيم في لوحة التأكيد ثم اضغط "تأكيد وإرسال إلى الجدول".`
+                : `لا توجد تغيرات رقمية بين الصورتين في العناصر المحددة${filterLabel}.`;
+        }
+
+        syncFilterUI();
+        renderItemsBar();
+        syncSwitchState();
+        syncViewSwitchesState();
+        loadSharedTemplateOnBoot();
     </script>
 </body>
 </html>
