@@ -3,705 +3,171 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NOVA TECHNOLUTION — سوق الأسعار</title>
-    <script src="logo.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <title>تسجيل الدخول — الرئيسية</title>
     <style>
         :root {
             --bg-main: #0f172a;
             --bg-card: #162033;
-            --bg-soft: #1e293b;
-            --border-subtle: #2e3d56;
-            --accent-teal: #0d9488;
-            --accent-cyan: #38bdf8;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --bg-input: #0d1422;
+            --border: #2e3d56;
+            --accent: #0d9488;
+            --accent-hover: #0f766e;
+            --text: #f8fafc;
+            --muted: #94a3b8;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
             font-family: 'Cairo', Tahoma, sans-serif;
             background-color: var(--bg-main);
-            color: var(--text-main);
-            text-align: center;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             padding: 16px;
-            margin: 0;
         }
 
-        /* 1) الشاشة الافتتاحية تحت شعار الشركة الأم */
-        #splashScreen {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: radial-gradient(circle at top, #17253d 0%, #090d16 75%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            transition: opacity 0.35s ease, visibility 0.35s ease;
-            cursor: pointer;
-        }
-        #splashScreen.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .splash-logo-frame {
-            max-width: 440px;
-            width: 92%;
-            border-radius: 18px;
-            overflow: hidden;
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 30px rgba(13, 148, 136, 0.2);
-            animation: splashFloat 2.4s ease-in-out infinite;
-        }
-        .splash-logo-frame img {
-            display: block;
+        /* واجهة الدخول */
+        #loginView {
             width: 100%;
-            height: auto;
-        }
-        @keyframes splashFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        .splash-title {
-            margin-top: 16px;
-            font-size: 18px;
-            font-weight: bold;
-            color: var(--accent-cyan);
-            letter-spacing: 0.5px;
-        }
-        .splash-sub {
-            margin-top: 4px;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-        .splash-bar {
-            width: 220px;
-            height: 4px;
-            background: rgba(148, 163, 184, 0.2);
-            border-radius: 999px;
-            overflow: hidden;
-            margin-top: 16px;
-        }
-        .splash-bar-fill {
-            height: 100%;
-            width: 45%;
-            background: linear-gradient(90deg, var(--accent-teal), var(--accent-cyan));
-            border-radius: 999px;
-            animation: splashLoad 1.4s ease-in-out infinite;
-        }
-        @keyframes splashLoad {
-            0% { transform: translateX(120%); }
-            100% { transform: translateX(-220%); }
-        }
-
-        .box {
+            max-width: 380px;
             background: var(--bg-card);
-            padding: 20px;
+            border: 1px solid var(--border);
             border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-            max-width: 980px;
-            margin: auto;
-            border: 1px solid var(--border-subtle);
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
         }
 
-        .top-brand-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
-            border-bottom: 1px solid var(--border-subtle);
-            text-align: right;
-        }
-        .brand-identity {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .brand-identity img {
-            width: 46px;
-            height: 46px;
-            object-fit: cover;
-            border-radius: 10px;
-            border: 1px solid var(--accent-cyan);
-        }
-        .brand-name {
-            font-size: 16px;
-            font-weight: bold;
-            color: var(--accent-cyan);
-            margin: 0;
-        }
-        .brand-tag {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        /* شريط سياسة الدخول */
-        .access-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            background: #101929;
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
-            text-align: right;
-        }
-        .access-badge {
-            font-size: 12px;
-            font-weight: bold;
-            padding: 4px 10px;
-            border-radius: 999px;
-        }
-        .role-viewer {
-            background: rgba(13, 148, 136, 0.18);
-            color: #5eead4;
-            border: 1px solid rgba(94, 234, 212, 0.35);
-        }
-        .role-admin {
-            background: rgba(56, 189, 248, 0.18);
-            color: #7dd3fc;
-            border: 1px solid rgba(125, 211, 252, 0.45);
-        }
-        .admin-login-inline {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .admin-only { display: none !important; }
-        body.is-admin .admin-only { display: initial !important; }
-        body.is-admin .admin-only-flex { display: flex !important; }
-        .admin-only-flex { display: none !important; }
-        body.is-admin .admin-only-block { display: block !important; }
-        .admin-only-block { display: none !important; }
-
-        .scanner-section {
-            background: #101929;
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 14px;
-            margin-bottom: 14px;
-            text-align: right;
-        }
-
-        .inputs-container {
-            display: flex;
-            justify-content: space-around;
-            gap: 12px;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-        }
-        .input-group {
-            background: var(--bg-soft);
-            padding: 12px;
-            border-radius: 10px;
-            flex: 1;
-            min-width: 220px;
-            border: 1px solid var(--border-subtle);
+        #loginView h1 {
+            font-size: 20px;
+            margin-bottom: 18px;
             text-align: center;
         }
-        input[type="file"], input[type="text"], input[type="number"], input[type="password"] {
-            color: var(--text-main);
-            background: #0d1422;
-            border: 1px solid #475569;
-            border-radius: 6px;
-            padding: 6px 10px;
-            max-width: 100%;
-        }
-        input[type="file"] { margin-top: 8px; }
 
-        .btn-main {
-            background-color: var(--accent-teal);
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            font-size: 13px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            margin: 3px;
-        }
-        .btn-main:hover { filter: brightness(1.1); }
-        .btn-secondary {
-            background-color: #0284c7;
-            color: white;
-            border: none;
-            padding: 9px 14px;
-            font-size: 12px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            margin: 3px;
-        }
-        .btn-secondary:hover { filter: brightness(1.1); }
-        .btn-edit {
-            background-color: #d97706;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            font-size: 12px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        .btn-danger {
-            background-color: #dc2626;
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            font-size: 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            margin: 3px;
-        }
-        .btn-send-confirmed {
-            background: linear-gradient(135deg, #0d9488, #0284c7);
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            font-size: 13px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
+        .field {
+            margin-bottom: 14px;
         }
 
-        .toolbar-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .player-scan-results {
-            display: none;
-            margin-top: 12px;
-            background: #0d1422;
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 10px;
-        }
-        .player-scan-results.active { display: block; }
-
-        .elastic-filter-box {
-            margin-top: 14px;
-            background: #101929;
-            border: 1px solid var(--border-subtle);
-            border-radius: 14px;
-            padding: 12px 14px;
-        }
-        .filter-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-        .filter-title {
-            font-size: 13px;
-            font-weight: bold;
-            color: var(--accent-cyan);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .summary-pill {
-            background: #162033;
-            border: 1px solid var(--border-subtle);
-            border-radius: 999px;
-            padding: 3px 12px;
-            font-size: 12px;
-            color: var(--text-main);
-        }
-        .elastic-chips-track {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            justify-content: center;
-        }
-        .elastic-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 14px;
-            border-radius: 999px;
-            background: var(--bg-soft);
-            border: 1px solid #3b4a63;
-            color: #cbd5e1;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .elastic-pill.active {
-            background: linear-gradient(135deg, #0284c7, #0d9488);
-            border-color: var(--accent-cyan);
-            color: #ffffff;
-        }
-        .elastic-pill img {
-            width: 20px;
-            height: 20px;
-            object-fit: contain;
-            border-radius: 50%;
-            background: rgba(15, 23, 42, 0.6);
-        }
-        .filter-mini-btn {
-            background: var(--bg-soft);
-            color: var(--text-main);
-            border: 1px solid #3b4a63;
-            border-radius: 999px;
-            padding: 4px 11px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .status {
-            margin-top: 12px;
-            color: #fbbf24;
-            font-weight: bold;
-            font-size: 13px;
-            min-height: 22px;
-        }
-
-        .market-board {
-            margin-top: 16px;
-            background: #101929;
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 14px;
-            text-align: right;
-        }
-        .market-board-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-
-        .results-table-wrap {
-            background: #0d1422;
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            overflow-x: auto;
-        }
-        .results-table-wrap.hidden { display: none; }
-        .results-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-        .results-table th,
-        .results-table td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #1e293b;
-            text-align: right;
-        }
-        .results-table th {
-            background: #162238;
-            color: var(--accent-cyan);
-            font-weight: bold;
-        }
-        .price-pill {
-            display: inline-block;
-            background: rgba(13, 148, 136, 0.18);
-            color: #5eead4;
-            border: 1px solid rgba(94, 234, 212, 0.35);
-            padding: 2px 10px;
-            border-radius: 999px;
-            font-weight: bold;
-            direction: ltr;
-        }
-        .delta-up { color: #4ade80; font-weight: bold; direction: ltr; }
-        .delta-down { color: #f87171; font-weight: bold; direction: ltr; }
-        .delta-same { color: #94a3b8; direction: ltr; }
-
-        .items-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
-            justify-content: center;
-        }
-        .item-chip {
-            background: var(--bg-soft);
-            border: 1px solid #475569;
-            border-radius: 8px;
-            padding: 6px 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-        }
-        .item-chip img {
-            width: 26px;
-            height: 26px;
-            object-fit: contain;
-            border-radius: 4px;
-        }
-
-        .calib-panel, .confirm-panel {
-            display: none;
-            margin-top: 14px;
-            background: #101929;
-            border: 1px solid var(--accent-cyan);
-            border-radius: 12px;
-            padding: 14px;
-            text-align: right;
-        }
-        .calib-panel.active, .confirm-panel.active { display: block; }
-        .calib-controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-            margin-top: 10px;
-        }
-        .canvas-wrapper {
-            margin-top: 10px;
-            border: 1px solid #475569;
-            border-radius: 8px;
-            overflow: hidden;
-            display: inline-block;
-            max-width: 100%;
-            touch-action: none;
-        }
-        #calibCanvas {
+        .field label {
             display: block;
-            max-width: 100%;
-            height: auto;
-            cursor: crosshair;
-        }
-        .confirm-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-            gap: 8px;
-            margin: 10px 0;
-        }
-        .confirm-item-box {
-            background: #0d1422;
-            border: 1px solid var(--border-subtle);
-            border-radius: 8px;
-            padding: 8px 10px;
-        }
-        .confirm-item-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
             font-size: 13px;
-            font-weight: bold;
-            color: var(--accent-cyan);
+            color: var(--muted);
             margin-bottom: 6px;
         }
-        .send-log {
-            margin-top: 8px;
-            font-size: 12px;
-            color: var(--accent-cyan);
-            direction: ltr;
-            text-align: left;
-            background: #090d16;
+
+        .field input {
+            width: 100%;
+            padding: 10px 12px;
             border-radius: 8px;
-            padding: 8px 10px;
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .field input:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-login:hover {
+            background: var(--accent-hover);
+        }
+
+        /* الصفحة الرئيسية الفارغة */
+        #homeView {
             display: none;
-            white-space: pre-wrap;
+            width: 100%;
+            max-width: 1100px;
+            min-height: 85vh;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .home-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .home-header h2 {
+            font-size: 18px;
+        }
+
+        .btn-logout {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .home-body {
+            min-height: 65vh;
         }
     </style>
 </head>
 <body>
 
-    <!-- 1) شاشة افتتاحية تحت شعار الشركة الأم -->
-    <div id="splashScreen" onclick="if (typeof dismissSplash === 'function') dismissSplash();">
-        <div class="splash-logo-frame">
-            <img data-brand-logo alt="NOVA TECHNOLUTION - Hosni Hicham">
-        </div>
-        <div class="splash-title">NOVA TECHNOLUTION</div>
-        <div class="splash-sub">Hosni Hicham — متابعة أسعار السوق</div>
-        <div class="splash-bar"><div class="splash-bar-fill"></div></div>
-    </div>
+    <section id="loginView">
+        <h1>تسجيل الدخول</h1>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="field">
+                <label for="username">اسم المستخدم أو المعرّف</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="field">
+                <label for="password">كلمة المرور أو الرمز</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit" class="btn-login">دخول</button>
+        </form>
+    </section>
 
-    <div class="box">
-        <div class="top-brand-bar">
-            <div class="brand-identity">
-                <img data-brand-logo alt="شعار الشركة الأم">
-                <div>
-                    <h2 class="brand-name">سوق الأسعار الحالي</h2>
-                    <div class="brand-tag">NOVA TECHNOLUTION · Hosni Hicham</div>
-                </div>
-            </div>
-            <button type="button" class="btn-secondary" onclick="if (typeof fetchSavedMarketItems === 'function') fetchSavedMarketItems();">تحديث الأسعار الآن</button>
-        </div>
+    <main id="homeView">
+        <header class="home-header">
+            <h2>الصفحة الرئيسية</h2>
+            <button type="button" class="btn-logout" onclick="handleLogout()">خروج</button>
+        </header>
+        <div id="homeContent" class="home-body"></div>
+    </main>
 
-        <!-- 2) سياسة الدخول: اللاعب يقرأ ويقارن + الإدارة تدير القالب وتنشر -->
-        <div class="access-bar">
-            <div>
-                <span id="roleBadge" class="access-badge role-viewer">وضع اللاعب (قراءة ومقارنة + مشاهدة السوق)</span>
-            </div>
-            <div id="viewerLoginForm" class="admin-login-inline">
-                <input type="password" id="adminPassInput" placeholder="رمز دخول الإدارة" style="width:145px;">
-                <button type="button" class="btn-secondary" onclick="if (typeof loginAsAdmin === 'function') loginAsAdmin();">دخول الإدارة</button>
-            </div>
-            <div id="adminSessionBar" class="admin-only-flex" style="align-items:center; gap:8px;">
-                <button type="button" class="btn-danger" onclick="if (typeof logoutAdmin === 'function') logoutAdmin();">خروج من الإدارة</button>
-            </div>
-        </div>
-
-        <!-- مسح وقراءة ومقارنة الأرقام متاح للاعبين والمشرف -->
-        <div class="scanner-section">
-            <div style="margin-bottom:8px;">
-                <strong style="color:var(--accent-cyan);">مسح وقراءة ومقارنة الأرقام (للاعبين والإدارة)</strong>
-            </div>
-            <div class="inputs-container">
-                <div class="input-group">
-                    <label><strong>1. صورة السوق السابقة (اختياري للمقارنة):</strong></label><br>
-                    <input type="file" id="imgInput1" accept="image/*">
-                </div>
-                <div class="input-group">
-                    <label><strong>2. صورة السوق الحالية:</strong></label><br>
-                    <input type="file" id="imgInput2" accept="image/*">
-                </div>
-            </div>
-
-            <div class="toolbar-row">
-                <button type="button" id="btnReadNow" class="btn-main" onclick="if (typeof readDirectNumbers === 'function') readDirectNumbers(false);">قراءة أرقام العناصر فوراً</button>
-                <button type="button" id="btnCompareNow" class="btn-main" style="background-color:#0284c7;" onclick="if (typeof readDirectNumbers === 'function') readDirectNumbers(true);">مقارنة السابق مع الحالي (المتغير فقط)</button>
-            </div>
-
-            <!-- نتائج القراءة والمقارنة للاعب -->
-            <div id="playerScanResults" class="player-scan-results">
-                <div class="results-table-wrap">
-                    <table class="results-table">
-                        <thead>
-                            <tr>
-                                <th>العنصر</th>
-                                <th>السابق</th>
-                                <th>الحالي</th>
-                                <th>الفرق</th>
-                            </tr>
-                        </thead>
-                        <tbody id="playerScanTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- أدوات القالب والتعديل تظهر في وضع الإدارة فقط -->
-        <div class="admin-only-block">
-            <div class="toolbar-row" style="margin-bottom:8px;">
-                <button type="button" class="btn-secondary" onclick="if (typeof openNewCalibrator === 'function') openNewCalibrator();">تحديد / إضافة عنصر</button>
-                <button type="button" class="btn-secondary" onclick="if (typeof syncTemplateToCloud === 'function') syncTemplateToCloud(true);">مزامنة القالب للجميع</button>
-                <button type="button" class="btn-danger" onclick="if (typeof resetSavedItems === 'function') resetSavedItems();">حذف القالب</button>
-            </div>
-            <div id="configuredItemsBar" class="items-list"></div>
-        </div>
-
-        <!-- الفلترة متاحة للجميع -->
-        <div class="elastic-filter-box">
-            <div class="filter-header">
-                <div class="filter-title">
-                    <span>فلترة المواد</span>
-                    <span id="filterCounterBadge" class="summary-pill">الكل</span>
-                </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="filter-mini-btn" onclick="if (typeof selectAllFilter === 'function') selectAllFilter();">تحديد الكل</button>
-                    <button type="button" class="filter-mini-btn" onclick="if (typeof clearFilterSelection === 'function') clearFilterSelection();">إلغاء الفلتر</button>
-                </div>
-            </div>
-            <div id="elasticFilterChips" class="elastic-chips-track"></div>
-        </div>
-
-        <div id="statusText" class="status"></div>
-
-        <!-- لوحة تأكيد القراءات وإرسالها إلى الجدول العام (للإدارة فقط) -->
-        <div id="confirmPanel" class="confirm-panel admin-only-block">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <strong style="color:var(--accent-cyan);">تأكيد الأسعار الممسوحة قبل تحديث جدول السوق العام</strong>
-                <button type="button" id="btnConfirmSend" class="btn-send-confirmed" onclick="if (typeof confirmAndSendToTable === 'function') confirmAndSendToTable();">
-                    تأكيد وإرسال إلى الجدول
-                </button>
-            </div>
-            <div id="confirmItemsList" class="confirm-list"></div>
-            <div id="sendLogBox" class="send-log"></div>
-        </div>
-
-        <!-- لوحة معايرة العناصر (للإدارة فقط) -->
-        <div id="calibPanel" class="calib-panel admin-only-block">
-            <h3 id="calibTitle" style="margin-top:0; color:var(--accent-cyan);">تحديد الأيقونة ومستطيل السعر</h3>
-            <div class="calib-controls">
-                <input type="file" id="calibImgInput" accept="image/*">
-                <button type="button" class="btn-secondary" onclick="if (typeof setDrawMode === 'function') setDrawMode('icon');">1. أيقونة العنصر</button>
-                <button type="button" class="btn-secondary" onclick="if (typeof setDrawMode === 'function') setDrawMode('num');">2. مستطيل السعر</button>
-                <span id="drawModeBadge" class="summary-pill">الوضع: أيقونة العنصر</span>
-            </div>
-            <div class="calib-controls">
-                <input type="text" id="newItemName" placeholder="اسم العنصر">
-                <label style="font-size:12px;">
-                    نطاق البحث (px):
-                    <input type="number" id="searchRadius" value="220" min="10" max="700" style="width:75px;">
-                </label>
-                <button type="button" id="saveCalibBtn" class="btn-main" onclick="if (typeof saveCalibratedItem === 'function') saveCalibratedItem();">حفظ العنصر</button>
-                <button type="button" class="btn-danger" onclick="if (typeof cancelCalibrator === 'function') cancelCalibrator();">إلغاء</button>
-            </div>
-            <div class="canvas-wrapper">
-                <canvas id="calibCanvas"></canvas>
-            </div>
-        </div>
-
-        <!-- 3) جدول السوق الحالي للجميع (بدون عمود الكمية) -->
-        <div class="market-board">
-            <div class="market-board-header">
-                <strong style="color:var(--accent-cyan);">أسعار السوق الحالية</strong>
-                <span id="marketCountPill" class="summary-pill">0 مادة</span>
-            </div>
-            <div class="results-table-wrap">
-                <table class="results-table">
-                    <thead>
-                        <tr>
-                            <th>المادة</th>
-                            <th>السعر</th>
-                            <th>آخر تحديث</th>
-                        </tr>
-                    </thead>
-                    <tbody id="marketTableBody">
-                        <tr><td colspan="3" style="text-align:center; color:#94a3b8;">جاري تحميل أسعار السوق...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <script src="app.js"></script>
     <script>
-        (function guardSplashScreen() {
-            function closeSplash() {
-                const splash = document.getElementById('splashScreen');
-                if (!splash) return;
-                splash.classList.add('hidden');
-                splash.style.opacity = '0';
-                splash.style.visibility = 'hidden';
-                splash.style.pointerEvents = 'none';
-                setTimeout(() => { splash.style.display = 'none'; }, 350);
-            }
+        function handleLogin(event) {
+            event.preventDefault();
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('homeView').style.display = 'block';
+        }
 
-            setTimeout(closeSplash, 1600);
-            if (document.readyState === 'complete') {
-                setTimeout(closeSplash, 500);
-            } else {
-                window.addEventListener('load', () => setTimeout(closeSplash, 500), { once: true });
-            }
-        })();
+        function handleLogout() {
+            document.getElementById('loginForm').reset();
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('loginView').style.display = 'block';
+        }
     </script>
 </body>
 </html>
