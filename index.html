@@ -109,6 +109,23 @@
             cursor: not-allowed;
         }
 
+        .btn-guest {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-guest:hover {
+            border-color: var(--accent);
+        }
+
         .switch-link {
             margin-top: 14px;
             text-align: center;
@@ -152,6 +169,23 @@
             color: var(--muted);
         }
 
+        .home-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-account {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--accent);
+            background: transparent;
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+            display: none;
+        }
+
         .btn-logout {
             padding: 7px 14px;
             border-radius: 8px;
@@ -184,6 +218,7 @@
             <div id="loginMsg" class="msg"></div>
             <button type="submit" id="loginBtn" class="btn-submit">دخول</button>
         </form>
+        <button type="button" class="btn-guest" onclick="onGuestEnter()">دخول كزائر</button>
         <div class="switch-link">
             ليس لديك حساب؟ <a href="#register" onclick="showRegisterScreen(event)">تسجيل جديد</a>
         </div>
@@ -208,6 +243,7 @@
             <div id="regMsg" class="msg"></div>
             <button type="submit" id="registerBtn" class="btn-submit">تسجيل</button>
         </form>
+        <button type="button" class="btn-guest" onclick="onGuestEnter()">دخول كزائر</button>
         <div class="switch-link">
             لديك حساب بالفعل؟ <a href="#login" onclick="showLoginScreen(event)">تسجيل الدخول</a>
         </div>
@@ -220,7 +256,10 @@
                 <h2>الصفحة الرئيسية</h2>
                 <span id="currentUserLabel" class="home-user"></span>
             </div>
-            <button type="button" class="btn-logout" onclick="onLogoutClick()">خروج</button>
+            <div class="home-actions">
+                <button type="button" id="guestUpgradeBtn" class="btn-account" onclick="onLogoutClick()">تسجيل الدخول</button>
+                <button type="button" class="btn-logout" onclick="onLogoutClick()">خروج</button>
+            </div>
         </header>
         <div id="homeContent" class="home-body"></div>
     </main>
@@ -254,10 +293,24 @@
             document.getElementById('loginView').style.display = 'none';
             document.getElementById('registerView').style.display = 'none';
             document.getElementById('homeView').style.display = 'block';
+
+            const isGuest = Boolean(user?.is_guest || user?.role === 'guest');
             const label = document.getElementById('currentUserLabel');
-            if (label && user) {
-                label.textContent = user.username || '';
+            const upgradeBtn = document.getElementById('guestUpgradeBtn');
+
+            if (label) {
+                label.textContent = isGuest ? 'وضع زائر' : (user?.username || '');
             }
+            if (upgradeBtn) {
+                upgradeBtn.style.display = isGuest ? 'inline-block' : 'none';
+            }
+        }
+
+        function onGuestEnter() {
+            const guest = typeof enterGuestSession === 'function'
+                ? enterGuestSession()
+                : { username: 'زائر', role: 'guest', is_guest: true };
+            showHomeScreen(guest);
         }
 
         async function onLoginSubmit(event) {
