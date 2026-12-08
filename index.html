@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل جديد</title>
+    <title>الرئيسية</title>
     <style>
         :root {
             --bg-main: #0f172a;
@@ -15,6 +15,7 @@
             --text: #f8fafc;
             --muted: #94a3b8;
             --danger: #f87171;
+            --success: #4ade80;
         }
 
         * {
@@ -34,7 +35,7 @@
             padding: 16px;
         }
 
-        #registerView {
+        .auth-card {
             width: 100%;
             max-width: 390px;
             background: var(--bg-card);
@@ -44,7 +45,7 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
         }
 
-        #registerView h1 {
+        .auth-card h1 {
             font-size: 20px;
             margin-bottom: 18px;
             text-align: center;
@@ -83,7 +84,11 @@
             margin-bottom: 10px;
         }
 
-        .btn-register {
+        .msg.success {
+            color: var(--success);
+        }
+
+        .btn-submit {
             width: 100%;
             padding: 11px;
             border: none;
@@ -95,8 +100,13 @@
             cursor: pointer;
         }
 
-        .btn-register:hover {
+        .btn-submit:hover {
             background: var(--accent-hover);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .switch-link {
@@ -111,13 +121,78 @@
             text-decoration: none;
             font-weight: bold;
         }
+
+        /* الصفحة الرئيسية الفارغة */
+        #homeView {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            min-height: 85vh;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .home-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .home-header h2 {
+            font-size: 18px;
+        }
+
+        .home-user {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .btn-logout {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .home-body {
+            min-height: 65vh;
+        }
     </style>
 </head>
 <body>
 
-    <section id="registerView">
+    <!-- واجهة تسجيل الدخول -->
+    <section id="loginView" class="auth-card">
+        <h1>تسجيل الدخول</h1>
+        <form id="loginForm" onsubmit="onLoginSubmit(event)">
+            <div class="field">
+                <label for="loginUsername">اسم المستخدم أو المعرّف</label>
+                <input type="text" id="loginUsername" required autocomplete="username">
+            </div>
+            <div class="field">
+                <label for="loginPassword">كلمة المرور أو الرمز</label>
+                <input type="password" id="loginPassword" required autocomplete="current-password">
+            </div>
+            <div id="loginMsg" class="msg"></div>
+            <button type="submit" id="loginBtn" class="btn-submit">دخول</button>
+        </form>
+        <div class="switch-link">
+            ليس لديك حساب؟ <a href="#register" onclick="showRegisterScreen(event)">تسجيل جديد</a>
+        </div>
+    </section>
+
+    <!-- واجهة تسجيل حساب جديد -->
+    <section id="registerView" class="auth-card" style="display: none;">
         <h1>إنشاء حساب جديد</h1>
-        <form id="registerForm" onsubmit="handleRegister(event)">
+        <form id="registerForm" onsubmit="onRegisterSubmit(event)">
             <div class="field">
                 <label for="regUsername">اسم المستخدم أو المعرّف</label>
                 <input type="text" id="regUsername" required autocomplete="username">
@@ -131,35 +206,119 @@
                 <input type="password" id="regConfirmPassword" required autocomplete="new-password">
             </div>
             <div id="regMsg" class="msg"></div>
-            <button type="submit" class="btn-register">تسجيل</button>
+            <button type="submit" id="registerBtn" class="btn-submit">تسجيل</button>
         </form>
         <div class="switch-link">
-            لديك حساب بالفعل؟ <a href="#login" onclick="onGoToLogin(event)">تسجيل الدخول</a>
+            لديك حساب بالفعل؟ <a href="#login" onclick="showLoginScreen(event)">تسجيل الدخول</a>
         </div>
     </section>
 
+    <!-- الصفحة الرئيسية الفارغة -->
+    <main id="homeView">
+        <header class="home-header">
+            <div>
+                <h2>الصفحة الرئيسية</h2>
+                <span id="currentUserLabel" class="home-user"></span>
+            </div>
+            <button type="button" class="btn-logout" onclick="onLogoutClick()">خروج</button>
+        </header>
+        <div id="homeContent" class="home-body"></div>
+    </main>
+
+    <script src="app.js"></script>
     <script>
-        function handleRegister(event) {
+        function setMsg(elId, text, isSuccess = false) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.textContent = text || '';
+            el.className = isSuccess ? 'msg success' : 'msg';
+        }
+
+        function showLoginScreen(event) {
+            if (event) event.preventDefault();
+            setMsg('regMsg', '');
+            document.getElementById('registerView').style.display = 'none';
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('loginView').style.display = 'block';
+        }
+
+        function showRegisterScreen(event) {
+            if (event) event.preventDefault();
+            setMsg('loginMsg', '');
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('registerView').style.display = 'block';
+        }
+
+        function showHomeScreen(user) {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('registerView').style.display = 'none';
+            document.getElementById('homeView').style.display = 'block';
+            const label = document.getElementById('currentUserLabel');
+            if (label && user) {
+                label.textContent = user.username || '';
+            }
+        }
+
+        async function onLoginSubmit(event) {
             event.preventDefault();
-            const username = document.getElementById('regUsername').value.trim();
+            const btn = document.getElementById('loginBtn');
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            setMsg('loginMsg', '');
+            btn.disabled = true;
+
+            const res = await verifyLoginCredentials(username, password);
+            btn.disabled = false;
+
+            if (res?.ok && res?.user) {
+                document.getElementById('loginForm').reset();
+                showHomeScreen(res.user);
+            } else {
+                setMsg('loginMsg', res?.message || 'تعذر تسجيل الدخول.');
+            }
+        }
+
+        async function onRegisterSubmit(event) {
+            event.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            const username = document.getElementById('regUsername').value;
             const password = document.getElementById('regPassword').value;
             const confirm = document.getElementById('regConfirmPassword').value;
-            const msg = document.getElementById('regMsg');
 
             if (password !== confirm) {
-                msg.textContent = 'كلمتا المرور غير متطابقتين.';
+                setMsg('regMsg', 'كلمتا المرور غير متطابقتين.');
                 return;
             }
 
-            msg.textContent = '';
-            // جاهز للربط مع دالة السيرفر الخاصة لتسجيل المستخدم في قاعدة البيانات
-            console.log('Register payload ready:', { username });
+            setMsg('regMsg', '');
+            btn.disabled = true;
+
+            const res = await registerNewAccount(username, password);
+            btn.disabled = false;
+
+            if (res?.ok && res?.user) {
+                document.getElementById('registerForm').reset();
+                showHomeScreen(res.user);
+            } else {
+                setMsg('regMsg', res?.message || 'تعذر إنشاء الحساب.');
+            }
         }
 
-        function onGoToLogin(event) {
-            event.preventDefault();
-            // اربطه بإظهار واجهة الدخول وإخفاء واجهة التسجيل عند دمج الصفحات
+        function onLogoutClick() {
+            logoutSession();
+            showLoginScreen();
         }
+
+        (function initSessionView() {
+            const savedUser = typeof getSessionUser === 'function' ? getSessionUser() : null;
+            if (savedUser) {
+                showHomeScreen(savedUser);
+            } else {
+                showLoginScreen();
+            }
+        })();
     </script>
 </body>
 </html>
